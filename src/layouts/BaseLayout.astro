@@ -337,7 +337,32 @@ const year = new Date().getFullYear();
   <div class="cookie-bar" id="cookie-bar">
     <span>We use cookies to analyze site traffic and improve performance. No personal data is sold. <a href="/privacy">Privacy Policy</a></span>
     <button class="decline" onclick="document.getElementById('cookie-bar').style.display='none'">Decline non-essential</button>
-    <button class="accept" onclick="document.getElementById('cookie-bar').style.display='none'">Accept all</button>
+    <button class="accept" onclick="document.getElementById('cookie-bar').style.display='none'; loadGA4();">Accept all</button>
   </div>
+
+  <!-- Google Analytics 4 -->
+  <script>
+    function loadGA4() {
+      const script = document.createElement('script');
+      script.src = 'https://www.googletagmanager.com/gtag/js?id=G-EMONHOSSAIN';
+      script.async = true;
+      document.head.appendChild(script);
+
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+      gtag('config', 'G-EMONHOSSAIN');
+    }
+
+    // Load GA4 if user already accepted (check localStorage)
+    if (localStorage.getItem('emon-analytics-accepted') === 'true') {
+      loadGA4();
+    }
+
+    // Update accept button to store consent
+    document.querySelector('.cookie-bar .accept').addEventListener('click', () => {
+      localStorage.setItem('emon-analytics-accepted', 'true');
+    });
+  </script>
 </body>
 </html>
