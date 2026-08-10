@@ -3,7 +3,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 ---
 
 <BaseLayout
-  title="Contact | Emon Hossain — AI Systems Architect & Automation Builder"
+  title="Contact Emon Hossain — Dhaka, Bangladesh"
   description="Email contact@emonhossain.pro or WhatsApp +880 1865-385348. Dhaka, Bangladesh. Sun-Thu 10 AM - 7 PM BST."
   ogTitle="Contact Emon Hossain"
 >
@@ -32,9 +32,131 @@ import BaseLayout from '../layouts/BaseLayout.astro';
       </a>
     </div>
 
+    <!--
+      No backend: this composes a structured WhatsApp message and hands off to
+      wa.me. That is the channel Emon actually replies on, it needs no
+      third-party form service or API key, and it can't collect spam.
+    -->
+    <form class="contact-form" id="contact-form" novalidate>
+      <h2 class="form-heading">Send a message</h2>
+      <p class="form-note">This opens WhatsApp with your details filled in — no account or email needed.</p>
+
+      <div class="field">
+        <label for="cf-name">Your name</label>
+        <input id="cf-name" name="name" type="text" autocomplete="name" required />
+        <span class="err" data-for="cf-name" hidden>Please enter your name.</span>
+      </div>
+
+      <div class="field">
+        <label for="cf-business">Business <span class="opt">(optional)</span></label>
+        <input id="cf-business" name="business" type="text" autocomplete="organization" />
+      </div>
+
+      <div class="field">
+        <label for="cf-topic">What do you need?</label>
+        <select id="cf-topic" name="topic">
+          <option>AI Profit Audit — 4,999 BDT</option>
+          <option>Workflow Build Sprint — 24,999+ BDT</option>
+          <option>Advisory Retainer — 14,999/mo</option>
+          <option>1:1 Consultation — 4,999/hr</option>
+          <option>Enterprise Workshop — 49,999+ BDT</option>
+          <option>Free Notion CEO OS kit</option>
+          <option>Something else</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="cf-message">Message</label>
+        <textarea id="cf-message" name="message" rows="4" required></textarea>
+        <span class="err" data-for="cf-message" hidden>Please add a short message.</span>
+      </div>
+
+      <button type="submit" class="btn-primary form-submit">Send via WhatsApp &rarr;</button>
+    </form>
+
     <div style="text-align: center; margin-top: 3rem; color: var(--brand-stone-400); font-size: 0.75rem;">
       Dhaka, Bangladesh<br />
       Sun-Thu 10 AM - 7 PM BST
     </div>
+
+    <style>
+      .contact-form {
+        margin-top: 3rem; background: white; border: 1px solid var(--brand-stone-200);
+        border-radius: 1rem; padding: 1.75rem;
+        display: flex; flex-direction: column; gap: 1.25rem;
+      }
+      .form-heading { font-size: 1.125rem; font-weight: 700; color: var(--brand-ink); }
+      .form-note { color: var(--brand-stone-500); font-size: 0.8125rem; margin-top: -0.75rem; }
+      .field { display: flex; flex-direction: column; gap: 0.375rem; }
+      .field label { font-size: 0.8125rem; font-weight: 600; color: var(--brand-stone-700); }
+      .field .opt { font-weight: 400; color: var(--brand-stone-400); }
+      .field input, .field select, .field textarea {
+        font: inherit; font-size: 0.9375rem; color: var(--brand-ink);
+        padding: 0.625rem 0.75rem; border: 1px solid var(--brand-stone-300);
+        border-radius: 0.5rem; background: var(--brand-stone-50); width: 100%;
+      }
+      .field textarea { resize: vertical; min-height: 6rem; }
+      .field input:focus, .field select:focus, .field textarea:focus {
+        outline: 2px solid var(--brand-indigo); outline-offset: 1px;
+        border-color: transparent; background: white;
+      }
+      .field input[aria-invalid="true"], .field textarea[aria-invalid="true"] {
+        border-color: #d4183d; background: #fff5f7;
+      }
+      .err { color: #d4183d; font-size: 0.75rem; }
+      .form-submit { align-self: flex-start; border: none; cursor: pointer; }
+    </style>
+
+    <script is:inline>
+      (function () {
+        var WHATSAPP = '8801865385348';
+        var form = document.getElementById('contact-form');
+        if (!form) return;
+
+        function showError(el, show) {
+          el.setAttribute('aria-invalid', show ? 'true' : 'false');
+          var msg = form.querySelector('.err[data-for="' + el.id + '"]');
+          if (msg) msg.hidden = !show;
+        }
+
+        // Clear the error as soon as the field is usable again.
+        ['cf-name', 'cf-message'].forEach(function (id) {
+          var el = document.getElementById(id);
+          el.addEventListener('input', function () {
+            if (el.value.trim()) showError(el, false);
+          });
+        });
+
+        form.addEventListener('submit', function (e) {
+          e.preventDefault();
+          var name = document.getElementById('cf-name');
+          var message = document.getElementById('cf-message');
+
+          var bad = null;
+          [message, name].forEach(function (el) {
+            var empty = !el.value.trim();
+            showError(el, empty);
+            if (empty) bad = el;
+          });
+          if (bad) { bad.focus(); return; }
+
+          var business = document.getElementById('cf-business').value.trim();
+          var lines = [
+            'Hi Emon, I found you via emonhossain.pro.',
+            '',
+            'Name: ' + name.value.trim(),
+          ];
+          if (business) lines.push('Business: ' + business);
+          lines.push('Interested in: ' + document.getElementById('cf-topic').value);
+          lines.push('', message.value.trim());
+
+          window.open(
+            'https://wa.me/' + WHATSAPP + '?text=' + encodeURIComponent(lines.join('\n')),
+            '_blank',
+            'noopener'
+          );
+        });
+      })();
+    </script>
   </div>
 </BaseLayout>
