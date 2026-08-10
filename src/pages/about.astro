@@ -8,11 +8,32 @@ import BaseLayout from '../layouts/BaseLayout.astro';
   ogTitle="About Emon Hossain — AI Systems Architect"
 >
   <div class="container" style="padding: 4rem 1.5rem; max-width: 48rem;">
-    <div class="eyebrow">ABOUT</div>
-    <h1 style="font-size: 1.875rem; font-weight: 700; color: var(--brand-ink); margin-top: 1rem;">Practitioner, Not Theorist</h1>
-    <p style="color: var(--brand-stone-600); font-size: 1.125rem; margin-top: 1.5rem; line-height: 1.7;">
-      I build systems that save time and generate leverage. My work sits at the intersection of process automation, AI integration, and Bangladesh's digital infrastructure.
-    </p>
+    <div class="about-intro">
+      <div>
+        <div class="eyebrow">ABOUT</div>
+        <h1 style="font-size: 1.875rem; font-weight: 700; color: var(--brand-ink); margin-top: 1rem;">Practitioner, Not Theorist</h1>
+        <p style="color: var(--brand-stone-600); font-size: 1.125rem; margin-top: 1.5rem; line-height: 1.7;">
+          I build systems that save time and generate leverage. My work sits at the intersection of process automation, AI integration, and Bangladesh's digital infrastructure.
+        </p>
+      </div>
+      <img
+        src="/logo.svg"
+        alt="Line-art portrait of Emon Hossain"
+        width="260"
+        height="260"
+        class="about-portrait"
+        loading="eager"
+      />
+    </div>
+
+    <style>
+      .about-intro { display: grid; gap: 2rem; align-items: center; }
+      .about-portrait { width: 190px; height: auto; justify-self: center; color: var(--brand-ink); }
+      @media (min-width: 768px) {
+        .about-intro { grid-template-columns: 1fr auto; gap: 3rem; }
+        .about-portrait { width: 260px; justify-self: end; }
+      }
+    </style>
 
     <div style="margin-top: 4rem; display: flex; flex-direction: column; gap: 3rem;">
       <!-- Story -->

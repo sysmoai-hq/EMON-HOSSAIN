@@ -1,8 +1,9 @@
 # Robots
 User-agent: *
 Allow: /
-Sitemap: https://emonhossain.pro/sitemap.xml
 
-# Block admin paths
+# Block admin paths. /_astro is intentionally crawlable — it holds the CSS and
+# JS Google needs to render and score the pages.
 Disallow: /admin
-Disallow: /_astro
+
+Sitemap: https://emonhossain.pro/sitemap.xml

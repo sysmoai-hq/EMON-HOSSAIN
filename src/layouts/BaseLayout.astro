@@ -4,10 +4,41 @@ export interface Props {
   description: string;
   ogTitle?: string;
   ogImage?: string;
+  /** Keep unfinished/thin pages out of the index until they have real content. */
+  noindex?: boolean;
 }
 
-const { title, description, ogTitle, ogImage } = Astro.props;
+const { title, description, ogTitle, ogImage, noindex = false } = Astro.props;
 const year = new Date().getFullYear();
+
+const SITE = 'https://emonhossain.pro';
+const canonical = new URL(Astro.url.pathname, SITE).href.replace(/(.)\/$/, '$1');
+const socialImage = new URL(ogImage ?? '/og-image.png', SITE).href;
+const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+
+const navLinks = [
+  { href: '/about', label: 'About' },
+  { href: '/services', label: 'Services' },
+  { href: '/writing', label: 'Writing' },
+  { href: '/resources', label: 'Resources' },
+  { href: '/contact', label: 'Contact' },
+];
+
+const personSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: 'Emon Hossain',
+  url: SITE,
+  image: socialImage,
+  jobTitle: 'AI Systems Architect & No-Code Automation Strategist',
+  description:
+    'AI automation and no-code systems for Bangladeshi businesses. Founder of SYSmoAI and BangladeshAI.',
+  address: { '@type': 'PostalAddress', addressLocality: 'Dhaka', addressCountry: 'BD' },
+  email: 'contact@emonhossain.pro',
+  telephone: '+8801865385348',
+  sameAs: ['https://sysmoai.com', 'https://aipremiumshop.com', 'https://bangladeshai.org'],
+  knowsAbout: ['AI automation', 'No-code systems', 'Make.com', 'n8n', 'Notion', 'WhatsApp Business API'],
+};
 ---
 
 <!DOCTYPE html>
@@ -17,17 +48,33 @@ const year = new Date().getFullYear();
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>{title}</title>
   <meta name="description" content={description} />
+  <link rel="canonical" href={canonical} />
   <meta property="og:title" content={ogTitle || title} />
   <meta property="og:description" content={description} />
   <meta property="og:type" content="website" />
-  <meta name="twitter:card" content={ogImage ? "summary_large_image" : "summary"} />
-  {ogImage && <meta property="og:image" content={ogImage} />}
+  <meta property="og:url" content={canonical} />
+  <meta property="og:site_name" content="Emon Hossain" />
+  <meta property="og:locale" content="en_US" />
+  <meta property="og:image" content={socialImage} />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content={ogTitle || title} />
+  <meta name="twitter:description" content={description} />
+  <meta name="twitter:image" content={socialImage} />
+  <meta name="author" content="Emon Hossain" />
+  <meta name="robots" content={noindex ? 'noindex, follow' : 'index, follow, max-image-preview:large'} />
+  <meta name="theme-color" content="#0F172A" />
+  <script type="application/ld+json" set:html={JSON.stringify(personSchema)} />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <link rel="sitemap" href="/sitemap.xml" />
-  <style>
+  <!-- is:global is required. Astro scopes <style> to the component it sits in,
+       so without it every rule below compiles to `.hero[data-astro-cid-...]`
+       and never matches the page markup arriving through <slot />. -->
+  <style is:global>
     /* Brand System — from Notion Brand OS */
     :root {
       --brand-indigo: #4F46E5;
@@ -86,14 +133,18 @@ const year = new Date().getFullYear();
       text-decoration: none; transition: background 0.2s;
     }
     .btn-outline:hover { background: var(--brand-stone-100); }
-    .section { padding: 4rem 0; }
-    @media (min-width: 768px) { .section { padding: 5rem 0; } }
+    /* padding-block, not the padding shorthand: these classes are combined with
+       .container, whose horizontal padding must survive. */
+    .section { padding-block: 4rem; }
+    @media (min-width: 768px) { .section { padding-block: 5rem; } }
     .section-title { text-align: center; margin-bottom: 3rem; }
-    .section-title h2 {
+    /* h1 and h2 share this treatment: pages that are their own top-level
+       document use h1 here, sections inside a page use h2. */
+    .section-title h1, .section-title h2 {
       font-size: 1.5rem; font-weight: 700; color: var(--brand-ink);
       text-transform: uppercase; letter-spacing: 0.05em; margin-top: 0.5rem;
     }
-    @media (min-width: 768px) { .section-title h2 { font-size: 1.875rem; } }
+    @media (min-width: 768px) { .section-title h1, .section-title h2 { font-size: 1.875rem; } }
     .section-title p { color: var(--brand-stone-500); margin-top: 0.75rem; font-size: 0.875rem; max-width: 36rem; margin-left: auto; margin-right: auto; }
     .grid-4 { display: grid; gap: 1rem; }
     @media (min-width: 768px) { .grid-4 { grid-template-columns: repeat(2, 1fr); } }
@@ -132,9 +183,60 @@ const year = new Date().getFullYear();
       .nav-links { display: flex; align-items: center; gap: 1.5rem; }
       .nav-links a { font-size: 0.875rem; color: var(--brand-stone-600); transition: color 0.2s; }
       .nav-links a:hover { color: var(--brand-ink); }
+      .nav-links a[aria-current="page"] { color: var(--brand-ink); font-weight: 600; }
     }
     .nav-wa { font-size: 0.875rem; font-weight: 600; color: var(--brand-indigo); }
     .nav-wa:hover { color: var(--brand-sky); }
+    .nav-right { display: flex; align-items: center; gap: 0.75rem; }
+
+    /* Mobile menu — below 768px the desktop links are hidden, so this is the
+       only way to reach the rest of the site. */
+    .nav-toggle {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 2.5rem; height: 2.5rem; padding: 0; cursor: pointer;
+      background: transparent; border: 1px solid var(--brand-stone-200);
+      border-radius: 0.5rem; color: var(--brand-ink);
+    }
+    .nav-toggle:hover { background: var(--brand-stone-100); }
+    .nav-toggle svg { width: 1.25rem; height: 1.25rem; }
+    .nav-toggle .icon-close { display: none; }
+    .nav-toggle[aria-expanded="true"] .icon-open { display: none; }
+    .nav-toggle[aria-expanded="true"] .icon-close { display: block; }
+    @media (min-width: 768px) { .nav-toggle { display: none; } }
+
+    .mobile-menu {
+      display: none;
+      border-top: 1px solid var(--brand-stone-200);
+      background: var(--brand-paper);
+    }
+    .mobile-menu.open { display: block; }
+    @media (min-width: 768px) { .mobile-menu.open { display: none; } }
+    .mobile-menu ul { display: flex; flex-direction: column; padding: 0.5rem 0 1rem; }
+    .mobile-menu a {
+      display: block; padding: 0.875rem 0; font-size: 1rem;
+      color: var(--brand-stone-700); border-bottom: 1px solid var(--brand-stone-100);
+    }
+    .mobile-menu a[aria-current="page"] { color: var(--brand-indigo); font-weight: 600; }
+    .mobile-menu .menu-cta {
+      margin-top: 1rem; border-bottom: none;
+      color: white; background: var(--brand-ink);
+      border-radius: 0.75rem; text-align: center; font-weight: 600;
+    }
+
+    /* Keyboard accessibility */
+    a:focus-visible, button:focus-visible {
+      outline: 2px solid var(--brand-indigo); outline-offset: 2px; border-radius: 0.25rem;
+    }
+    .skip-link {
+      position: absolute; left: -9999px; top: 0; z-index: 200;
+      background: var(--brand-ink); color: white; padding: 0.75rem 1rem;
+      border-radius: 0 0 0.5rem 0; font-size: 0.875rem; font-weight: 600;
+    }
+    .skip-link:focus { left: 0; }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      * { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+    }
 
     /* Footer */
     .footer {
@@ -159,8 +261,8 @@ const year = new Date().getFullYear();
     .footer-bottom-links a { color: var(--brand-stone-500); font-size: 0.75rem; transition: color 0.2s; }
     .footer-bottom-links a:hover { color: white; }
 
-    .hero { padding: 5rem 0 4rem; }
-    @media (min-width: 768px) { .hero { padding: 7rem 0 5rem; } }
+    .hero { padding-block: 5rem 4rem; }
+    @media (min-width: 768px) { .hero { padding-block: 7rem 5rem; } }
     .hero h1 { font-size: 2.25rem; font-weight: 700; color: var(--brand-ink); line-height: 1.2; margin-top: 1rem; }
     @media (min-width: 768px) { .hero h1 { font-size: 3.75rem; } }
     .hero p { color: var(--brand-stone-600); font-size: 1.125rem; margin-top: 1.5rem; max-width: 36rem; line-height: 1.7; }
@@ -262,26 +364,58 @@ const year = new Date().getFullYear();
   </style>
 </head>
 <body>
+  <a href="#main" class="skip-link">Skip to content</a>
+
   <nav class="nav">
     <div class="container nav-inner">
-      <a href="/" class="nav-logo">
-        <div class="nav-logo-icon brand-gradient">E</div>
+      <a href="/" class="nav-logo" aria-label="Emon Hossain — home">
+        <div class="nav-logo-icon brand-gradient" aria-hidden="true">E</div>
         <div class="nav-logo-text">
           <div class="line1" style="color: var(--brand-ink);">EMON HOSSAIN</div>
           <div class="line2">EMONHOSSAIN.PRO</div>
         </div>
       </a>
       <div class="nav-links">
-        <a href="/about">About</a>
-        <a href="/services">Services</a>
-        <a href="/writing">Writing</a>
-        <a href="/contact">Contact</a>
+        {navLinks.map((link) => (
+          <a href={link.href} aria-current={path === link.href ? 'page' : undefined}>{link.label}</a>
+        ))}
       </div>
-      <a href="https://wa.me/8801865385348" class="nav-wa">WhatsApp &rarr;</a>
+      <div class="nav-right">
+        <a href="https://wa.me/8801865385348" class="nav-wa">WhatsApp &rarr;</a>
+        <button
+          class="nav-toggle"
+          id="nav-toggle"
+          type="button"
+          aria-expanded="false"
+          aria-controls="mobile-menu"
+          aria-label="Open menu"
+        >
+          <svg class="icon-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <line x1="3" y1="6" x2="21" y2="6" /><line x1="3" y1="12" x2="21" y2="12" /><line x1="3" y1="18" x2="21" y2="18" />
+          </svg>
+          <svg class="icon-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+    </div>
+    <div class="mobile-menu" id="mobile-menu">
+      <div class="container">
+        <ul>
+          {navLinks.map((link) => (
+            <li>
+              <a href={link.href} aria-current={path === link.href ? 'page' : undefined}>{link.label}</a>
+            </li>
+          ))}
+          <li><a href="/philosophy">Philosophy</a></li>
+          <li><a href="/speaking">Speaking</a></li>
+          <li><a href="https://wa.me/8801865385348" class="menu-cta">Book AI Profit Audit &rarr;</a></li>
+        </ul>
+      </div>
     </div>
   </nav>
 
-  <main>
+  <main id="main">
     <slot />
   </main>
 
@@ -303,15 +437,21 @@ const year = new Date().getFullYear();
           <h4>Emon</h4>
           <ul>
             <li><a href="/about">About</a></li>
+            <li><a href="/philosophy">Philosophy</a></li>
             <li><a href="/writing">Writing</a></li>
+            <li><a href="/speaking">Speaking</a></li>
+            <li><a href="/resources">Resources</a></li>
+            <li><a href="/newsletter">Newsletter</a></li>
             <li><a href="/contact">Contact</a></li>
           </ul>
         </div>
         <div>
-          <h4>SYSmoAI</h4>
+          <h4>Ventures</h4>
           <ul>
-            <li><a href="https://sysmoai.com">Company</a></li>
+            <li><a href="/sysmoai">SYSmoAI</a></li>
+            <li><a href="/bangladeshai">BangladeshAI</a></li>
             <li><a href="/services">Services &amp; Pricing</a></li>
+            <li><a href="https://aipremiumshop.com" rel="noopener">AI Premium Shop</a></li>
             <li><a href="https://wa.me/8801865385348">Book a Call</a></li>
           </ul>
         </div>
@@ -334,35 +474,79 @@ const year = new Date().getFullYear();
     </div>
   </footer>
 
-  <div class="cookie-bar" id="cookie-bar">
+  <div class="cookie-bar" id="cookie-bar" hidden>
     <span>We use cookies to analyze site traffic and improve performance. No personal data is sold. <a href="/privacy">Privacy Policy</a></span>
-    <button class="decline" onclick="document.getElementById('cookie-bar').style.display='none'">Decline non-essential</button>
-    <button class="accept" onclick="document.getElementById('cookie-bar').style.display='none'; loadGA4();">Accept all</button>
+    <button class="decline" id="cookie-decline" type="button">Decline non-essential</button>
+    <button class="accept" id="cookie-accept" type="button">Accept all</button>
   </div>
 
-  <!-- Google Analytics 4 -->
   <script>
+    // Mobile menu ------------------------------------------------------------
+    const toggle = document.getElementById('nav-toggle');
+    const menu = document.getElementById('mobile-menu');
+
+    function setMenu(open) {
+      menu.classList.toggle('open', open);
+      toggle.setAttribute('aria-expanded', String(open));
+      toggle.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+    }
+
+    toggle.addEventListener('click', () => {
+      setMenu(toggle.getAttribute('aria-expanded') !== 'true');
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && toggle.getAttribute('aria-expanded') === 'true') {
+        setMenu(false);
+        toggle.focus();
+      }
+    });
+
+    // Close the menu if the viewport grows into the desktop breakpoint, so the
+    // panel can't linger behind the desktop nav.
+    window.matchMedia('(min-width: 768px)').addEventListener('change', (e) => {
+      if (e.matches) setMenu(false);
+    });
+
+    // Cookie consent + GA4 ---------------------------------------------------
+    // Real GA4 measurement IDs look like G-XXXXXXXXXX. Replace the placeholder
+    // below with the live ID; until then the guard keeps us from firing a
+    // pointless request at googletagmanager.
+    const GA4_ID = 'G-EMONHOSSAIN';
+    const GA4_VALID = /^G-[A-Z0-9]{10}$/.test(GA4_ID);
+    const CONSENT_KEY = 'emon-analytics-consent';
+
     function loadGA4() {
-      const script = document.createElement('script');
-      script.src = 'https://www.googletagmanager.com/gtag/js?id=G-EMONHOSSAIN';
-      script.async = true;
-      document.head.appendChild(script);
+      if (!GA4_VALID) return;
+      const s = document.createElement('script');
+      s.src = 'https://www.googletagmanager.com/gtag/js?id=' + GA4_ID;
+      s.async = true;
+      document.head.appendChild(s);
 
       window.dataLayer = window.dataLayer || [];
-      function gtag(){dataLayer.push(arguments);}
+      function gtag() { window.dataLayer.push(arguments); }
       gtag('js', new Date());
-      gtag('config', 'G-EMONHOSSAIN');
+      gtag('config', GA4_ID);
     }
 
-    // Load GA4 if user already accepted (check localStorage)
-    if (localStorage.getItem('emon-analytics-accepted') === 'true') {
-      loadGA4();
+    const bar = document.getElementById('cookie-bar');
+
+    function decide(value) {
+      try { localStorage.setItem(CONSENT_KEY, value); } catch {}
+      bar.hidden = true;
+      if (value === 'accepted') loadGA4();
     }
 
-    // Update accept button to store consent
-    document.querySelector('.cookie-bar .accept').addEventListener('click', () => {
-      localStorage.setItem('emon-analytics-accepted', 'true');
-    });
+    let stored = null;
+    try { stored = localStorage.getItem(CONSENT_KEY); } catch {}
+
+    // Only show the bar to people who haven't answered yet — previously it
+    // reappeared on every page load regardless of the stored choice.
+    if (stored === 'accepted') loadGA4();
+    else if (stored !== 'declined') bar.hidden = false;
+
+    document.getElementById('cookie-accept').addEventListener('click', () => decide('accepted'));
+    document.getElementById('cookie-decline').addEventListener('click', () => decide('declined'));
   </script>
 </body>
 </html>
