@@ -1,31 +1,27 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { CONTACT, CONTACT_TOPICS } from '../data/site';
 ---
 
 <BaseLayout
   title="Contact Emon Hossain — Dhaka, Bangladesh"
-  description="Email contact@emonhossain.pro or WhatsApp +880 1865-385348. Dhaka, Bangladesh. Sun-Thu 10 AM - 7 PM BST."
+  description="Email contact@emonhossain.pro or use the contact form. Dhaka, Bangladesh. Sun-Thu 10 AM - 7 PM BST."
   ogTitle="Contact Emon Hossain"
 >
   <div class="container section" style="max-width: 40rem;">
     <div class="section-title">
       <div class="eyebrow">CONTACT</div>
       <h1>Let's talk.</h1>
-      <p>Email, WhatsApp, or the form below. I reply within a few hours during business days.</p>
+      <p>Email me directly or use the form below. I reply within a few hours during business days.</p>
     </div>
 
-    <div class="contact-grid">
-      <a href="mailto:contact@emonhossain.pro" class="contact-card">
+    <div class="contact-grid contact-grid-2">
+      <a href={`mailto:${CONTACT.email}`} class="contact-card">
         <div class="label" style="color: var(--brand-indigo);">Email</div>
-        <div class="value">contact@emonhossain.pro</div>
+        <div class="value">{CONTACT.email}</div>
         <div class="hint">Replies within 24h</div>
       </a>
-      <a href="https://wa.me/8801865385348" class="contact-card">
-        <div class="label" style="color: var(--brand-emerald);">WhatsApp</div>
-        <div class="value">+880 1865-385348</div>
-        <div class="hint">Fastest option</div>
-      </a>
-      <a href="https://wa.me/8801865385348?text=Hi%20Emon%2C%20I%27m%20interested%20in%20the%20AI%20Profit%20Audit" class="contact-card">
+      <a href="#contact-form" class="contact-card">
         <div class="label" style="color: var(--brand-ink);">Book Audit</div>
         <div class="value">AI Profit Audit</div>
         <div class="hint">4,999 BDT &middot; 3 days</div>
@@ -33,13 +29,14 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     </div>
 
     <!--
-      No backend: this composes a structured WhatsApp message and hands off to
-      wa.me. That is the channel Emon actually replies on, it needs no
-      third-party form service or API key, and it can't collect spam.
+      No backend: this composes a structured email and hands off to the
+      visitor's mail client. No third-party form service, no API key, and
+      nothing to spam. Previously it opened WhatsApp, using a number that
+      belonged to a different business.
     -->
     <form class="contact-form" id="contact-form" novalidate>
       <h2 class="form-heading">Send a message</h2>
-      <p class="form-note">This opens WhatsApp with your details filled in — no account or email needed.</p>
+      <p class="form-note">This opens your email app with the details filled in, addressed to {CONTACT.email}.</p>
 
       <div class="field">
         <label for="cf-name">Your name</label>
@@ -55,13 +52,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
       <div class="field">
         <label for="cf-topic">What do you need?</label>
         <select id="cf-topic" name="topic">
-          <option>AI Profit Audit — 4,999 BDT</option>
-          <option>Workflow Build Sprint — 24,999+ BDT</option>
-          <option>Advisory Retainer — 14,999/mo</option>
-          <option>1:1 Consultation — 4,999/hr</option>
-          <option>Enterprise Workshop — 49,999+ BDT</option>
-          <option>Free Notion CEO OS kit</option>
-          <option>Something else</option>
+          {CONTACT_TOPICS.map((t) => <option>{t}</option>)}
         </select>
       </div>
 
@@ -71,7 +62,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
         <span class="err" data-for="cf-message" hidden>Please add a short message.</span>
       </div>
 
-      <button type="submit" class="btn-primary form-submit">Send via WhatsApp &rarr;</button>
+      <button type="submit" class="btn-primary form-submit">Send message &rarr;</button>
     </form>
 
     <div style="text-align: center; margin-top: 3rem; color: var(--brand-stone-400); font-size: 0.75rem;">
@@ -107,11 +98,20 @@ import BaseLayout from '../layouts/BaseLayout.astro';
       .form-submit { align-self: flex-start; border: none; cursor: pointer; }
     </style>
 
-    <script is:inline>
+    <script is:inline define:vars={{ CONTACT_EMAIL: CONTACT.email }}>
       (function () {
-        var WHATSAPP = '8801865385348';
         var form = document.getElementById('contact-form');
         if (!form) return;
+
+        // A CTA elsewhere can deep-link with ?topic=... so the enquiry it came
+        // from is already selected when the form loads.
+        var wanted = new URLSearchParams(location.search).get('topic');
+        if (wanted) {
+          var sel = document.getElementById('cf-topic');
+          for (var i = 0; i < sel.options.length; i++) {
+            if (sel.options[i].text === wanted) { sel.selectedIndex = i; break; }
+          }
+        }
 
         function showError(el, show) {
           el.setAttribute('aria-invalid', show ? 'true' : 'false');
@@ -141,20 +141,16 @@ import BaseLayout from '../layouts/BaseLayout.astro';
           if (bad) { bad.focus(); return; }
 
           var business = document.getElementById('cf-business').value.trim();
-          var lines = [
-            'Hi Emon, I found you via emonhossain.pro.',
-            '',
-            'Name: ' + name.value.trim(),
-          ];
-          if (business) lines.push('Business: ' + business);
-          lines.push('Interested in: ' + document.getElementById('cf-topic').value);
-          lines.push('', message.value.trim());
+          var topic = document.getElementById('cf-topic').value;
 
-          window.open(
-            'https://wa.me/' + WHATSAPP + '?text=' + encodeURIComponent(lines.join('\n')),
-            '_blank',
-            'noopener'
-          );
+          var lines = ['Name: ' + name.value.trim()];
+          if (business) lines.push('Business: ' + business);
+          lines.push('Interested in: ' + topic, '', message.value.trim(), '', '— Sent from emonhossain.pro');
+
+          window.location.href =
+            'mailto:' + CONTACT_EMAIL +
+            '?subject=' + encodeURIComponent(topic + ' — enquiry from emonhossain.pro') +
+            '&body=' + encodeURIComponent(lines.join('\n'));
         });
       })();
     </script>

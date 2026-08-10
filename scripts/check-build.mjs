@@ -1,0 +1,71 @@
+/**
+ * Post-build gate for emonhossain.pro. Run against dist/ after `astro build`.
+ *
+ * Exists because two classes of defect shipped to production silently:
+ *  - an AI Premium Shop WhatsApp number used as this site's contact on every CTA
+ *  - pages rendering unstyled because the design system sat in a scoped <style>
+ */
+
+import { readdirSync, readFileSync, statSync, existsSync } from 'node:fs';
+import { join, relative } from 'node:path';
+
+const DIST = new URL('../dist/', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1');
+
+if (!existsSync(DIST)) {
+  console.error(`ERROR: ${DIST} not found. Run "astro build" first.`);
+  process.exit(1);
+}
+
+const walk = (d) =>
+  readdirSync(d).flatMap((f) => {
+    const p = join(d, f);
+    return statSync(p).isDirectory() ? walk(p) : [p];
+  });
+
+const all = walk(DIST);
+const pages = all.filter((f) => f.endsWith('.html'));
+const failures = [];
+
+// 1. Contact details that belong to another business must never appear here.
+const FOREIGN_CONTACT = [
+  { label: 'AI Premium Shop WhatsApp number', re: /8801865385348|1865[-\s]?385348/ },
+  { label: 'wa.me link', re: /wa\.me\//i },
+];
+
+for (const f of all.filter((x) => /\.(html|js|css|xml|txt|json)$/.test(x))) {
+  const text = readFileSync(f, 'utf8');
+  for (const c of FOREIGN_CONTACT) {
+    if (c.re.test(text)) failures.push(`${relative(DIST, f)}: contains ${c.label}`);
+  }
+}
+
+// 2. The design system must reach page content, not just the layout's own markup.
+//    If `is:global` is dropped, these compile to `.entity-card[data-astro-cid-...]`
+//    and every page renders unstyled below the nav.
+const css = all.filter((f) => f.endsWith('.css'));
+const cssText = css.map((f) => readFileSync(f, 'utf8')).join('\n');
+for (const sel of ['.entity-card', '.service-card', '.hero h1', '.container']) {
+  const escaped = sel.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const unscoped = new RegExp(`${escaped}\\s*[,{]`);
+  if (!unscoped.test(cssText)) {
+    failures.push(`CSS: "${sel}" is missing or scoped — design system will not reach page content`);
+  }
+}
+
+// 3. Structural per-page requirements.
+for (const f of pages) {
+  const html = readFileSync(f, 'utf8');
+  const rel = relative(DIST, f).replace(/\\/g, '/');
+  const h1 = (html.match(/<h1[\s>]/g) || []).length;
+  if (h1 !== 1) failures.push(`${rel}: ${h1} <h1> tags (expected exactly 1)`);
+  if (!/rel="canonical"/.test(html)) failures.push(`${rel}: missing canonical`);
+  if (/>undefined<|\[object Object\]|>NaN</.test(html)) failures.push(`${rel}: renders undefined/NaN`);
+}
+
+console.log(`Checked ${pages.length} pages, ${all.length} files.`);
+if (failures.length) {
+  console.error(`\n${failures.length} problem(s):`);
+  for (const f of failures) console.error(`  - ${f}`);
+  process.exit(1);
+}
+console.log('Build gate passed.');

@@ -5,7 +5,9 @@
   "description": "Emon Hossain — AI Systems Architect & No-Code Automation Strategist",
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build",
+    "build": "astro build && node scripts/check-build.mjs",
+    "build:nocheck": "astro build",
+    "check": "node scripts/check-build.mjs",
     "preview": "astro preview"
   },
   "dependencies": {
