@@ -56,6 +56,10 @@ const personSchema = {
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <!-- Runs before paint so scroll-reveal only activates when JS is actually
+       available. Without this gate, a no-JS visitor would see `.reveal`-style
+       elements stuck at opacity:0 forever. -->
+  <script is:inline>document.documentElement.classList.add('js');</script>
   <title>{title}</title>
   <meta name="description" content={description} />
   <link rel="canonical" href={canonical} />
@@ -112,6 +116,19 @@ const personSchema = {
       color: var(--brand-stone-900);
       -webkit-font-smoothing: antialiased;
       line-height: 1.6;
+      position: relative;
+    }
+    h1, h2, h3 { text-wrap: balance; }
+    p { text-wrap: pretty; }
+
+    /* Fixed, ultra-low-opacity grain so flat fields (hero, dark sections,
+       cards) read as material rather than pure digital flatness. Decorative
+       only: aria-hidden not needed since it has no content, pointer-events
+       none keeps it from ever intercepting a click. */
+    body::before {
+      content: ''; position: fixed; inset: 0; z-index: 1; pointer-events: none;
+      opacity: 0.025; mix-blend-mode: overlay;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
     }
     .container { max-width: 1200px; margin: 0 auto; padding: 0 1.5rem; }
     .gradient-text {
@@ -127,27 +144,41 @@ const personSchema = {
       font-size: 0.625rem; font-weight: 600; letter-spacing: 0.36em;
       text-transform: uppercase; color: var(--brand-stone-400);
     }
-    .card-hover { transition: all 0.2s ease; }
-    .card-hover:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(79,70,229,0.1); }
+    /* Shared easing for anything that lifts on hover — a slight overshoot
+       reads as more considered than linear ease-out. */
+    :root { --ease-lift: cubic-bezier(0.16, 0.84, 0.44, 1); }
+    .card-hover { transition: transform 0.3s var(--ease-lift), box-shadow 0.3s var(--ease-lift); }
+    .card-hover:hover { transform: translateY(-3px); box-shadow: 0 12px 32px -8px rgba(79,70,229,0.18); }
     .btn-primary {
       display: inline-flex; align-items: center; padding: 0.75rem 1.5rem;
       border-radius: 0.75rem; background: var(--brand-ink); color: white;
       font-size: 0.875rem; font-weight: 600; text-decoration: none;
-      transition: background 0.2s;
+      box-shadow: 0 1px 2px rgba(15,23,42,0.06);
+      transition: background 0.25s ease, box-shadow 0.3s var(--ease-lift), transform 0.2s var(--ease-lift);
     }
-    .btn-primary:hover { background: var(--brand-stone-800); }
+    .btn-primary:hover {
+      background: var(--brand-stone-800);
+      box-shadow: 0 10px 24px -6px rgba(79,70,229,0.4);
+      transform: translateY(-1px);
+    }
+    .btn-primary:active { transform: translateY(0); box-shadow: 0 2px 8px -2px rgba(79,70,229,0.3); }
     .btn-outline {
       display: inline-flex; align-items: center; padding: 0.75rem 1.5rem;
       border-radius: 0.75rem; border: 1px solid var(--brand-stone-300);
       color: var(--brand-ink); font-size: 0.875rem; font-weight: 600;
-      text-decoration: none; transition: background 0.2s;
+      text-decoration: none;
+      transition: background 0.25s ease, border-color 0.25s ease, transform 0.2s var(--ease-lift);
     }
-    .btn-outline:hover { background: var(--brand-stone-100); }
+    .btn-outline:hover { background: var(--brand-stone-100); border-color: var(--brand-stone-400); transform: translateY(-1px); }
+    .btn-outline:active { transform: translateY(0); }
     /* padding-block, not the padding shorthand: these classes are combined with
        .container, whose horizontal padding must survive. */
     .section { padding-block: 4rem; }
     @media (min-width: 768px) { .section { padding-block: 5rem; } }
-    .section-title { text-align: center; margin-bottom: 3rem; }
+    .section-title {
+      text-align: center; margin-bottom: 3rem;
+      transition: opacity 0.65s var(--ease-lift), filter 0.65s var(--ease-lift);
+    }
     /* h1 and h2 share this treatment: pages that are their own top-level
        document use h1 here, sections inside a page use h2. */
     .section-title h1, .section-title h2 {
@@ -253,6 +284,45 @@ const personSchema = {
       * { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
     }
 
+    /* Scroll reveal ----------------------------------------------------
+       Applies to existing card/section classes site-wide — no per-page
+       markup changes needed. Gated on html.js (set synchronously in <head>
+       before paint) so a no-JS visitor, or one on a page where the observer
+       script fails, always sees content at full opacity rather than stuck
+       invisible.
+
+       Deliberately opacity + blur only, NOT transform: these elements also
+       use `transform` on :hover, and the CSS `transition` shorthand replaces
+       rather than merges — an earlier version that revealed via
+       translateY() silently killed the hover-lift transition once a card
+       became visible, because the higher-specificity `html.js .card` rule
+       overwrote the plain `.card` rule's `transition` list entirely. */
+    html.js .entity-card,
+    html.js .service-card,
+    html.js .proof-card,
+    html.js .contact-card,
+    html.js .section-title {
+      opacity: 0; filter: blur(6px);
+    }
+    html.js .entity-card.is-visible,
+    html.js .service-card.is-visible,
+    html.js .proof-card.is-visible,
+    html.js .contact-card.is-visible,
+    html.js .section-title.is-visible {
+      opacity: 1; filter: blur(0);
+    }
+    /* Stagger by grid position so a row reveals left-to-right rather than
+       all at once — reads as considered rather than mechanical. */
+    .grid-4 > :nth-child(1), .grid-3 > :nth-child(1) { transition-delay: 0s; }
+    .grid-4 > :nth-child(2), .grid-3 > :nth-child(2) { transition-delay: 0.08s; }
+    .grid-4 > :nth-child(3), .grid-3 > :nth-child(3) { transition-delay: 0.16s; }
+    .grid-4 > :nth-child(4), .grid-3 > :nth-child(4) { transition-delay: 0.24s; }
+    .grid-3 > :nth-child(5) { transition-delay: 0.32s; }
+    .grid-3 > :nth-child(6) { transition-delay: 0.4s; }
+    .contact-grid > :nth-child(1) { transition-delay: 0s; }
+    .contact-grid > :nth-child(2) { transition-delay: 0.08s; }
+    .contact-grid > :nth-child(3) { transition-delay: 0.16s; }
+
     /* Footer */
     .footer {
       background: var(--brand-ink); color: white; padding: 3rem 0;
@@ -278,9 +348,36 @@ const personSchema = {
     .footer-bottom-links a { color: var(--brand-stone-500); font-size: 0.75rem; transition: color 0.2s; }
     .footer-bottom-links a:hover { color: white; }
 
-    .hero { padding-block: 5rem 4rem; }
+    .hero {
+      padding-block: 5rem 4rem;
+      position: relative;
+      /* Contains the decorative glows below regardless of how large they're
+         sized — without this, a wide viewport with a big glow could
+         reintroduce horizontal scroll, which cost real debugging time on
+         this site once already (the nav-breakpoint overflow bug). */
+      overflow: hidden;
+    }
     @media (min-width: 768px) { .hero { padding-block: 7rem 5rem; } }
-    .hero h1 { font-size: 2.25rem; font-weight: 700; color: var(--brand-ink); line-height: 1.2; margin-top: 1rem; }
+    /* Two soft, brand-colored glows. Plain radial-gradients, not filter:blur
+       on a huge element, so there's no paint cost. Direct children get
+       z-index:1 because an absolutely-positioned pseudo-element with the
+       default z-index:auto still paints *above* normal-flow, non-positioned
+       content per the CSS2.1 stacking order — without lifting the real
+       content, the glow would sit on top of the headline instead of behind it. */
+    .hero::before, .hero::after {
+      content: ''; position: absolute; pointer-events: none; z-index: 0;
+      border-radius: 50%;
+    }
+    .hero::before {
+      top: -14rem; right: -10rem; width: 30rem; height: 30rem;
+      background: radial-gradient(circle, rgba(79,70,229,0.16), rgba(79,70,229,0) 70%);
+    }
+    .hero::after {
+      bottom: -16rem; left: -12rem; width: 26rem; height: 26rem;
+      background: radial-gradient(circle, rgba(16,185,129,0.12), rgba(16,185,129,0) 70%);
+    }
+    .hero > * { position: relative; z-index: 1; }
+    .hero h1 { font-size: 2.25rem; font-weight: 700; color: var(--brand-ink); line-height: 1.15; letter-spacing: -0.02em; margin-top: 1rem; }
     @media (min-width: 768px) { .hero h1 { font-size: 3.75rem; } }
     .hero p { color: var(--brand-stone-600); font-size: 1.125rem; margin-top: 1.5rem; max-width: 36rem; line-height: 1.7; }
     .hero-cta { display: flex; flex-wrap: wrap; gap: 1rem; margin-top: 2rem; }
@@ -290,7 +387,11 @@ const personSchema = {
     .hero-stat-label { color: var(--brand-stone-500); font-size: 0.875rem; margin-left: 0.25rem; }
 
     /* Data section (dark) */
-    .data-section { background: var(--brand-ink); color: white; }
+    .data-section {
+      background: var(--brand-ink); color: white;
+      background-image: radial-gradient(circle, rgba(255,255,255,0.05) 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
     .data-grid { display: grid; gap: 1.5rem; text-align: center; }
     @media (min-width: 768px) { .data-grid { grid-template-columns: repeat(5, 1fr); } }
     .data-item .num { font-size: 2.25rem; font-weight: 700; }
@@ -300,9 +401,17 @@ const personSchema = {
     /* Service cards */
     .service-card {
       border-radius: 1rem; border: 1px solid var(--brand-stone-200);
-      background: white; padding: 1.5rem; transition: all 0.2s ease;
+      background: white; padding: 1.5rem;
+      /* One consolidated list, declared at base-class specificity, covers
+         both the reveal fade-in and the hover lift. The html.js reveal rule
+         above only ever sets opacity/filter *values* — never re-declares
+         `transition` — so this list is the single source of truth and
+         nothing silently overrides it. */
+      transition: opacity 0.65s var(--ease-lift), filter 0.65s var(--ease-lift),
+                  transform 0.3s var(--ease-lift), box-shadow 0.3s var(--ease-lift),
+                  border-color 0.25s ease;
     }
-    .service-card:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(79,70,229,0.1); }
+    .service-card:hover { transform: translateY(-4px); box-shadow: 0 16px 36px -10px rgba(79,70,229,0.22); }
     .service-card.highlight { border-color: rgba(79,70,229,0.3); box-shadow: 0 4px 20px rgba(79,70,229,0.08); }
     .service-card .phase { font-size: 0.625rem; font-weight: 600; letter-spacing: 0.36em; text-transform: uppercase; color: var(--brand-stone-400); }
     .service-card :is(h2,h3) { color: var(--brand-ink); margin-top: 0.5rem; }
@@ -322,15 +431,24 @@ const personSchema = {
     /* Entity card */
     .entity-card {
       border-radius: 1rem; border: 1px solid var(--brand-stone-200);
-      background: white; padding: 1.5rem; transition: all 0.2s ease;
-      display: block;
+      background: white; padding: 1.5rem; display: block;
+      transition: opacity 0.65s var(--ease-lift), filter 0.65s var(--ease-lift),
+                  transform 0.3s var(--ease-lift), box-shadow 0.3s var(--ease-lift),
+                  border-color 0.25s ease;
     }
-    .entity-card:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(79,70,229,0.1); }
+    .entity-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 16px 36px -10px rgba(79,70,229,0.22);
+      border-color: transparent;
+    }
     .entity-card .icon {
       width: 2.5rem; height: 2.5rem; border-radius: 0.5rem;
       display: flex; align-items: center; justify-content: center;
       font-size: 1.125rem; font-weight: 700; color: white; margin-bottom: 1rem;
+      box-shadow: 0 6px 16px -4px rgba(15,23,42,0.25);
+      transition: transform 0.3s var(--ease-lift);
     }
+    .entity-card:hover .icon { transform: scale(1.08) rotate(-3deg); }
     .entity-card .role { font-size: 0.625rem; font-weight: 600; letter-spacing: 0.36em; text-transform: uppercase; color: var(--brand-stone-400); }
     .entity-card :is(h2,h3) { color: var(--brand-ink); margin-top: 0.25rem; transition: color 0.2s; }
     .entity-card:hover :is(h2,h3) { color: var(--brand-indigo); }
@@ -347,10 +465,12 @@ const personSchema = {
     }
     .contact-card {
       border-radius: 0.75rem; border: 1px solid var(--brand-stone-200);
-      background: white; padding: 1.25rem; text-align: center;
-      transition: all 0.2s ease; display: block;
+      background: white; padding: 1.25rem; text-align: center; display: block;
+      transition: opacity 0.65s var(--ease-lift), filter 0.65s var(--ease-lift),
+                  transform 0.3s var(--ease-lift), box-shadow 0.3s var(--ease-lift),
+                  border-color 0.25s ease;
     }
-    .contact-card:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(79,70,229,0.1); }
+    .contact-card:hover { transform: translateY(-4px); box-shadow: 0 16px 36px -10px rgba(79,70,229,0.22); border-color: transparent; }
     .contact-card .label { font-size: 1.125rem; font-weight: 700; margin-bottom: 0.25rem; }
     .contact-card .value { color: var(--brand-stone-500); font-size: 0.875rem; }
     .contact-card .hint { color: var(--brand-stone-400); font-size: 0.75rem; margin-top: 0.25rem; }
@@ -358,9 +478,12 @@ const personSchema = {
     /* Proof card */
     .proof-card {
       border-radius: 1rem; border: 1px solid var(--brand-stone-200);
-      background: white; padding: 1.5rem; transition: all 0.2s ease;
+      background: white; padding: 1.5rem;
+      transition: opacity 0.65s var(--ease-lift), filter 0.65s var(--ease-lift),
+                  transform 0.3s var(--ease-lift), box-shadow 0.3s var(--ease-lift),
+                  border-color 0.25s ease;
     }
-    .proof-card:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(79,70,229,0.1); }
+    .proof-card:hover { transform: translateY(-4px); box-shadow: 0 16px 36px -10px rgba(79,70,229,0.22); border-color: transparent; }
     .proof-card .stars { color: #F59E0B; font-size: 0.875rem; margin-bottom: 0.5rem; }
     .proof-card :is(h2,h3) { font-weight: 700; color: var(--brand-ink); }
     .proof-card p { color: var(--brand-stone-500); font-size: 0.875rem; margin-top: 0.5rem; }
@@ -562,6 +685,30 @@ const personSchema = {
 
     document.getElementById('cookie-accept').addEventListener('click', () => decide('accepted'));
     document.getElementById('cookie-decline').addEventListener('click', () => decide('declined'));
+
+    // Scroll reveal -----------------------------------------------------
+    // See the html.js.* rules in <style> for the corresponding CSS.
+    const revealTargets = document.querySelectorAll(
+      '.entity-card, .service-card, .proof-card, .contact-card, .section-title'
+    );
+    if (revealTargets.length && 'IntersectionObserver' in window) {
+      const io = new IntersectionObserver(
+        (entries) => {
+          for (const entry of entries) {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('is-visible');
+              io.unobserve(entry.target);
+            }
+          }
+        },
+        { threshold: 0.15, rootMargin: '0px 0px -40px 0px' }
+      );
+      revealTargets.forEach((el) => io.observe(el));
+    } else {
+      // No IntersectionObserver support: reveal everything immediately
+      // rather than leave it at opacity 0.
+      revealTargets.forEach((el) => el.classList.add('is-visible'));
+    }
   </script>
 </body>
 </html>
