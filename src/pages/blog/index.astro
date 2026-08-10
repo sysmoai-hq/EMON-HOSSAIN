@@ -56,11 +56,13 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
   </section>
 
   <style>
-    .hero { padding: 5rem 0 4rem; }
-    @media (min-width: 768px) { .hero { padding: 7rem 0 5rem; } }
-    .hero h1 { font-size: 2.25rem; font-weight: 700; color: var(--brand-ink); line-height: 1.2; margin-top: 1rem; }
-    @media (min-width: 768px) { .hero h1 { font-size: 3.75rem; } }
-    .hero p { color: var(--brand-stone-600); font-size: 1.125rem; margin-top: 1.5rem; max-width: 36rem; line-height: 1.7; }
+    /* .hero / .hero h1 / .hero p are NOT redeclared here — they're global in
+       BaseLayout.astro (padding-block, letter-spacing, the hero glow via
+       ::before/::after). A local copy of `.hero { padding: 5rem 0 4rem }`
+       used to live here and win over the global padding-block rule, zeroing
+       .container's horizontal padding so text ran flush to the screen edge —
+       and silently shadowed the glow and typography polish added to every
+       other page later, since this page's version predated that pass. */
     .hero .eyebrow { margin-bottom: 1rem; }
 
     .blog-card {
