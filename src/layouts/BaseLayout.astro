@@ -14,7 +14,13 @@ const { title, description, ogTitle, ogImage, noindex = false } = Astro.props;
 const year = new Date().getFullYear();
 
 const SITE = 'https://emonhossain.pro';
-const canonical = new URL(Astro.url.pathname, SITE).href.replace(/(.)\/$/, '$1');
+// Force a trailing slash. The build emits <route>/index.html and the host
+// 308-redirects /contact -> /contact/, so a slash-less canonical points at a
+// URL that immediately redirects. Astro.url.pathname omits it during SSG.
+const canonicalPath = Astro.url.pathname.endsWith('/')
+  ? Astro.url.pathname
+  : `${Astro.url.pathname}/`;
+const canonical = new URL(canonicalPath, SITE).href;
 const socialImage = new URL(ogImage ?? '/og-image.png', SITE).href;
 const path = Astro.url.pathname.replace(/\/$/, '') || '/';
 
