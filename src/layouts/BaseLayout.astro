@@ -1,4 +1,6 @@
 ---
+import LogoLockup from '../components/LogoLockup.astro';
+
 export interface Props {
   title: string;
   description: string;
@@ -166,18 +168,23 @@ const personSchema = {
     }
     .nav-inner {
       display: flex; align-items: center; justify-content: space-between;
-      height: 4rem;
+      height: 4.75rem;
     }
-    .nav-logo {
-      display: flex; align-items: center; gap: 0.5rem;
+    .nav-logo { display: flex; align-items: center; }
+    /* The sm lockup is a 56px mark; below 480px shrink it so the wordmark and
+       the hamburger still fit on one row. */
+    /* !important: the component sets these custom properties inline, and an
+       inline declaration outranks a stylesheet rule. */
+    @media (max-width: 479px) {
+      .nav-inner { height: 4rem; }
+      .nav-logo .lockup {
+        --mark: 40px !important; --gap: 10px !important; --name: 12px !important;
+      }
+      /* The lockup, this link and the hamburger don't fit on one row at 375px.
+         The mobile menu carries a full-width CTA, so drop the duplicate. */
+      .nav-wa { display: none; }
     }
-    .nav-logo-icon {
-      width: 2rem; height: 2rem; border-radius: 50%;
-      display: flex; align-items: center; justify-content: center;
-      font-size: 0.75rem; font-weight: 700; color: white;
-    }
-    .nav-logo-text .line1 { font-size: 0.75rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; }
-    .nav-logo-text .line2 { font-size: 0.55rem; color: var(--brand-stone-400); letter-spacing: 0.1em; text-transform: uppercase; }
+    .footer-logo { margin-bottom: 1rem; }
     .nav-links { display: none; }
     @media (min-width: 768px) {
       .nav-links { display: flex; align-items: center; gap: 1.5rem; }
@@ -369,11 +376,7 @@ const personSchema = {
   <nav class="nav">
     <div class="container nav-inner">
       <a href="/" class="nav-logo" aria-label="Emon Hossain — home">
-        <div class="nav-logo-icon brand-gradient" aria-hidden="true">E</div>
-        <div class="nav-logo-text">
-          <div class="line1" style="color: var(--brand-ink);">EMON HOSSAIN</div>
-          <div class="line2">EMONHOSSAIN.PRO</div>
-        </div>
+        <LogoLockup size="sm" />
       </a>
       <div class="nav-links">
         {navLinks.map((link) => (
@@ -423,13 +426,7 @@ const personSchema = {
     <div class="container">
       <div class="footer-grid">
         <div>
-          <div class="nav-logo" style="margin-bottom: 1rem;">
-            <div class="nav-logo-icon brand-gradient">E</div>
-            <div>
-              <div class="line1" style="color: white;">EMON HOSSAIN</div>
-              <div class="line2" style="color: var(--brand-stone-400);">EMONHOSSAIN.PRO</div>
-            </div>
-          </div>
+          <LogoLockup size="sm" onDark class="footer-logo" />
           <p style="color: var(--brand-stone-400); font-size: 0.75rem;">AI Systems Strategist &middot; No-Code Builder &middot; Founder, BangladeshAI</p>
           <p style="color: var(--brand-stone-500); font-size: 0.75rem; margin-top: 0.5rem;">Built for Bangladesh. Designed for precision.</p>
         </div>

@@ -1,0 +1,121 @@
+---
+/**
+ * Approved brand lockup — port of logo-lockup.tsx / logo-mark.tsx from
+ * github.com/sysmoai/Emonhossain (Figma: Emon-Hossain).
+ *
+ * Rebuilt in plain Astro/CSS because this site ships no JS framework. The
+ * size table, gradients, tracking and proportions are taken verbatim from the
+ * source components so the mark stays on-spec.
+ */
+export interface Props {
+  size?: 'sm' | 'md' | 'lg' | 'xl';
+  orientation?: 'horizontal' | 'stacked';
+  showTagline?: boolean;
+  showDivider?: boolean;
+  /** Footer sits on --brand-ink; the tagline needs to lift off the dark. */
+  onDark?: boolean;
+  class?: string;
+}
+
+const {
+  size = 'lg',
+  orientation = 'horizontal',
+  showTagline = true,
+  showDivider = true,
+  onDark = false,
+  class: className = '',
+} = Astro.props;
+
+const SIZES = {
+  sm: { mark: 56, name: 14, tagline: 8, gap: 14, nameTracking: '0.22em' },
+  md: { mark: 96, name: 20, tagline: 9, gap: 20, nameTracking: '0.24em' },
+  lg: { mark: 140, name: 28, tagline: 10, gap: 28, nameTracking: '0.26em' },
+  xl: { mark: 200, name: 38, tagline: 12, gap: 36, nameTracking: '0.28em' },
+} as const;
+
+const s = SIZES[size];
+
+// Source rule: marks below 64px drop the white gap and zoom the face so it
+// stays legible (LogoMark vs LogoIcon).
+const isIcon = s.mark < 64;
+const ringStroke = Math.max(1, Math.round(s.mark * 0.0055));
+const innerPad = Math.max(2, Math.round(s.mark * 0.028));
+---
+
+<div
+  class:list={['lockup', orientation === 'stacked' && 'stacked', className]}
+  style={`--gap:${s.gap}px; --name:${s.name}px; --tagline:${s.tagline}px; --tracking:${s.nameTracking}; --mark:${s.mark}px;`}
+>
+  <div class:list={['mark', isIcon && 'is-icon']} aria-hidden="true">
+    <div class="ring" style={isIcon ? undefined : `padding:${ringStroke}px`}>
+      <div class="gap-ring" style={isIcon ? undefined : `padding:${innerPad}px`}>
+        <div class="face-well">
+          <img src="/emon-face.svg" alt="" class="face" width="200" height="200" />
+        </div>
+      </div>
+    </div>
+  </div>
+
+  {orientation === 'horizontal' && showDivider && <div class="divider" aria-hidden="true"></div>}
+
+  <div class="words">
+    <span class="wordmark">Emon Hossain</span>
+    {showTagline && <span class:list={['tagline', onDark && 'on-dark']}>emonhossain.pro</span>}
+  </div>
+</div>
+
+<style>
+  .lockup { display: flex; align-items: center; gap: var(--gap); }
+  .lockup.stacked { flex-direction: column; gap: calc(var(--gap) * 0.85); }
+
+  .mark { position: relative; flex-shrink: 0; width: var(--mark); height: var(--mark); }
+
+  .ring {
+    width: 100%; height: 100%; border-radius: 50%;
+    background: linear-gradient(145deg, #4f46e5 0%, #0ea5e9 50%, #10b981 100%);
+    box-shadow: 0 40px 80px -30px rgba(15, 23, 42, 0.25),
+                0 18px 40px -20px rgba(79, 70, 229, 0.18);
+  }
+  /* Small sizes carry no drop shadow — it turns to mud under ~64px. */
+  .mark.is-icon .ring { box-shadow: none; padding: 0; }
+
+  .gap-ring { width: 100%; height: 100%; border-radius: 50%; background: #fff; }
+  .mark.is-icon .gap-ring { padding: 4%; }
+
+  .face-well {
+    width: 100%; height: 100%; border-radius: 50%; overflow: hidden;
+    display: flex; align-items: center; justify-content: center;
+    background: radial-gradient(circle at 50% 35%, #ffffff 0%, #f1f5f9 70%, #e2e8f0 100%);
+  }
+  .mark.is-icon .face-well { background: #fff; }
+
+  /* Source scales the face to 80% inside the full mark; the icon variant fills
+     nearly the whole well so the face survives at 32-56px. */
+  .face { width: 80%; height: 80%; color: #0f172a; }
+  .mark.is-icon .face { width: 96%; height: 96%; }
+
+  .divider {
+    align-self: stretch; width: 1px;
+    background: linear-gradient(180deg, transparent, #e7e5e4 25%, #e7e5e4 75%, transparent);
+  }
+
+  .words { display: flex; flex-direction: column; justify-content: center; gap: calc(var(--tagline) * 1.1); }
+  .stacked .words { align-items: center; gap: calc(var(--tagline) * 0.9); }
+
+  .wordmark {
+    font-family: Inter, sans-serif; font-weight: 800; text-transform: uppercase;
+    font-size: var(--name); letter-spacing: var(--tracking); line-height: 1;
+    /* Trailing letter-space would otherwise push the block off-centre. */
+    margin-right: calc(var(--tracking) * -1);
+    background-image: linear-gradient(95deg, #4f46e5 0%, #0ea5e9 45%, #10b981 100%);
+    -webkit-background-clip: text; background-clip: text;
+    -webkit-text-fill-color: transparent; color: transparent;
+  }
+
+  .tagline {
+    font-family: Inter, sans-serif; font-size: var(--tagline); font-weight: 500;
+    text-transform: uppercase; letter-spacing: 0.42em; line-height: 1;
+    margin-right: -0.42em; color: var(--brand-stone-500);
+  }
+  .tagline.on-dark { color: var(--brand-stone-400); }
+</style>
