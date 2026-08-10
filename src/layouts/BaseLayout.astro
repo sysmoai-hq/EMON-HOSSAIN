@@ -369,6 +369,10 @@ const personSchema = {
       display: flex; align-items: center; justify-content: center;
       flex-wrap: wrap; gap: 0.75rem; font-size: 0.75rem;
     }
+    /* The class's own `display: flex` above outranks the UA stylesheet's
+       [hidden] { display: none }, so the bar stayed visible after JS set
+       the hidden attribute on accept/decline. Reassert it here. */
+    .cookie-bar[hidden] { display: none; }
     .cookie-bar a { color: var(--brand-sky); text-decoration: underline; }
     .cookie-bar button {
       padding: 0.375rem 0.75rem; border-radius: 0.375rem;
