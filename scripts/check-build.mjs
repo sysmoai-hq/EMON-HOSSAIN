@@ -60,6 +60,36 @@ for (const f of pages) {
   if (h1 !== 1) failures.push(`${rel}: ${h1} <h1> tags (expected exactly 1)`);
   if (!/rel="canonical"/.test(html)) failures.push(`${rel}: missing canonical`);
   if (/>undefined<|\[object Object\]|>NaN</.test(html)) failures.push(`${rel}: renders undefined/NaN`);
+
+  // 4. Structured data: exactly one JSON-LD block that parses and carries the
+  //    shared Person entity, so every page reinforces the same "Emon Hossain".
+  const ld = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)];
+  if (ld.length !== 1) {
+    failures.push(`${rel}: ${ld.length} JSON-LD blocks (expected exactly 1)`);
+  } else {
+    try {
+      const graph = JSON.parse(ld[0][1])['@graph'] || [];
+      if (!graph.some((n) => n['@type'] === 'Person' && n['@id'] === 'https://emonhossain.pro/#person')) {
+        failures.push(`${rel}: JSON-LD has no Person node with the shared @id`);
+      }
+    } catch (e) {
+      failures.push(`${rel}: JSON-LD does not parse (${e.message})`);
+    }
+  }
+}
+
+// 5. The sitemap must not list a page that tells search engines not to index it.
+const sitemapPath = join(DIST, 'sitemap.xml');
+if (existsSync(sitemapPath)) {
+  const locs = [...readFileSync(sitemapPath, 'utf8').matchAll(/<loc>https:\/\/emonhossain\.pro(\/[^<]*)<\/loc>/g)].map((m) => m[1]);
+  for (const loc of locs) {
+    const file = join(DIST, loc, 'index.html');
+    if (!existsSync(file)) {
+      failures.push(`sitemap.xml: ${loc} has no built page`);
+    } else if (/name="robots" content="noindex/.test(readFileSync(file, 'utf8'))) {
+      failures.push(`sitemap.xml: ${loc} is noindex but listed`);
+    }
+  }
 }
 
 console.log(`Checked ${pages.length} pages, ${all.length} files.`);
