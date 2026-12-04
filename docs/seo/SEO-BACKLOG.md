@@ -4,7 +4,7 @@ Ranked by impact ÷ effort. One topic per PR. Items marked **Emon** need his dec
 
 | # | Item | Impact | Effort | Status |
 |---|---|---|---|---|
-| 1 | Connected schema graph (Person @id, WebSite, ProfilePage, BreadcrumbList), 404 noindex, /blog/ in sitemap, gate checks | High | S | PR open |
+| 1 | Connected schema graph (Person @id, WebSite, ProfilePage, BreadcrumbList), 404 and thin /blog/ noindex, gate checks | High | S | PR open |
 | 2 | About page: name in H1, entity intro, quick facts, rel="me", internal links | High | S | PR open |
 | 3 | **Emon**: choose the source of truth (merge live source into `main`, deploy from CI); push or retire local `gh-pages` | High | S | Decision |
 | 4 | **Emon**: Search Console: verify property, submit sitemap, inspect `/` and `/about/`, then record the baseline here | High | S | Needs Emon login |
@@ -30,4 +30,4 @@ Ranked by impact ÷ effort. One topic per PR. Items marked **Emon** need his dec
 - SYSmoAI is a brand/practice: never "company", "Ltd" or "Private Limited".
 - No customer, order or sales counts in public content.
 - First-person articles only with Emon's own material; otherwise write in an explainer voice and let him review.
-- Do not mention or link other businesses beyond what the site already links (AI Premium Shop).
+- Do not mention or link other businesses beyond what the site already links (AI Premium Shop, SYSmoAI, BangladeshAI).

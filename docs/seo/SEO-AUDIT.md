@@ -14,7 +14,7 @@ Date: 2026-12-04. Built from commit `ad11760` (the live source, see SEO-STATUS.m
 | # | Finding | Severity |
 |---|---|---|
 | 2.1 | Google indexation unconfirmed. No name query returns the site (web search, not Google). Verify the property in Search Console, submit `sitemap.xml`, inspect `/` and `/about/`. | P0 |
-| 2.2 | `/blog/` is indexable but missing from the static sitemap. (Fixed in the structured-data PR.) | P2 |
+| 2.2 | `/blog/` lists the same three stubs as `/writing/`: a thin duplicate. (Structured-data PR sets it `noindex`; merge the two listings in the blog PR.) | P2 |
 | 2.3 | `404.html` was `index, follow`. (Fixed: now `noindex`.) | P2 |
 | 2.4 | Sitemap is hand-written; new pages are easy to forget. The build gate now fails if the sitemap lists a missing or `noindex` page; it does not yet catch an indexable page that is missing. | P2 |
 | 2.5 | robots.txt (Cloudflare managed) blocks AI training bots incl. Google-Extended and GoogleOther. This does not affect Google Search, but it may reduce how often AI assistants cite the site. Keep or relax as a policy decision. | P2 |
@@ -31,7 +31,7 @@ Date: 2026-12-04. Built from commit `ad11760` (the live source, see SEO-STATUS.m
 | 3.5 | No Bangla name anywhere (`ইমন হোসেন`). Add as `alternateName` once Emon confirms the spelling he uses. | P2 |
 | 3.6 | Person `image` is the 1200×630 OG banner; a real square headshot would serve knowledge panels and AI answers better. | P2 |
 | 3.7 | Claims that need evidence or removal (trust): "Thousands of customers served" (removed in About PR, per the no-internal-numbers rule), "10+ hrs/week saved per client" (home), "saves 15 hours a week" (about), "definitive research … 67 critical gaps across 15 domains" (about, /bangladeshai/). | P1 (decision for Emon) |
-| 3.8 | SYSmoAI must stay a "practice/brand", never a company or Ltd: it is not incorporated. The /sysmoai/ page calls it "The Consulting Arm" and uses "we"; no incorporation claim was found. | Watch |
+| 3.8 | Describe SYSmoAI as a "practice/brand", never as a company or Ltd. The /sysmoai/ page calls it "The Consulting Arm" and uses "we"; no company claim was found. | Watch |
 | 3.9 | Public prices on home, /services/ and the contact form (4,999 / 24,999+ / 14,999/mo / 49,999+ BDT). GitHub `main` removed them as stale. Pricing is Emon's decision; not changed here. | Decision |
 
 ## 4. Content
@@ -51,4 +51,4 @@ Date: 2026-12-04. Built from commit `ad11760` (the live source, see SEO-STATUS.m
 
 ## 6. Name collisions (from SERP research)
 
-Cricketers Parvez Hossain Emon and Iqbal Hossain Emon own the bare name; "David Emon" (crime news) also appears; emon-os.vercel.app and a Fiverr seller "emonautoflow" sit in the same automation niche. Strategy: always pair the name with a qualifier (AI, automation, SYSmoAI, Dhaka) and make every external profile link to emonhossain.pro.
+Well-known namesakes (two national cricketers, people in news coverage) own the bare name, and at least two other people named Emon market automation services online. Strategy: always pair the name with a qualifier (AI, automation, SYSmoAI, Dhaka) and make every external profile link to emonhossain.pro.
