@@ -9,9 +9,15 @@ export interface Props {
   ogImage?: string;
   /** Keep unfinished/thin pages out of the index until they have real content. */
   noindex?: boolean;
+  /**
+   * schema.org type of this page's WebPage node. The About page is a
+   * ProfilePage (its main entity is the Person), contact is a ContactPage,
+   * listing pages are CollectionPage. Defaults to WebPage.
+   */
+  pageType?: 'WebPage' | 'ProfilePage' | 'ContactPage' | 'CollectionPage';
 }
 
-const { title, description, ogTitle, ogImage, noindex = false } = Astro.props;
+const { title, description, ogTitle, ogImage, noindex = false, pageType = 'WebPage' } = Astro.props;
 const year = new Date().getFullYear();
 
 const SITE = 'https://emonhossain.pro';
@@ -33,12 +39,21 @@ const navLinks = [
   { href: '/contact', label: 'Contact' },
 ];
 
-const personSchema = {
-  '@context': 'https://schema.org',
+// One connected schema.org graph per page. Every page points at the same
+// Person (@id) so search engines build a single entity for "Emon Hossain"
+// instead of 18 unrelated Person blobs.
+const PERSON_ID = `${SITE}/#person`;
+const WEBSITE_ID = `${SITE}/#website`;
+const pageId = `${canonical}#webpage`;
+
+// sameAs must only list profiles that ARE this person (not business sites).
+// Add GitHub / X / YouTube here only after confirming the profile is his.
+const person = {
   '@type': 'Person',
+  '@id': PERSON_ID,
   name: 'Emon Hossain',
-  url: SITE,
-  image: socialImage,
+  url: `${SITE}/`,
+  image: { '@type': 'ImageObject', url: socialImage, width: 1200, height: 630 },
   jobTitle: 'AI Systems Architect & No-Code Automation Strategist',
   description:
     'AI automation and no-code systems for Bangladeshi businesses. Founder of SYSmoAI and BangladeshAI.',
@@ -46,8 +61,57 @@ const personSchema = {
   email: CONTACT.email,
   // No `telephone`: the number previously here belonged to AI Premium Shop.
   // Re-add via CONTACT.phone once a number for this brand exists.
-  sameAs: ['https://sysmoai.com', 'https://aipremiumshop.com', 'https://bangladeshai.org'],
+  sameAs: ['https://www.linkedin.com/in/emonhossainpro/'],
   knowsAbout: ['AI automation', 'No-code systems', 'Make.com', 'n8n', 'Notion', 'WhatsApp Business API'],
+};
+
+const website = {
+  '@type': 'WebSite',
+  '@id': WEBSITE_ID,
+  url: `${SITE}/`,
+  name: 'Emon Hossain',
+  inLanguage: 'en',
+  publisher: { '@id': PERSON_ID },
+};
+
+// Breadcrumbs from the URL: Home > Section > Page. The last crumb uses the
+// page title up to its first " — " or " | " separator.
+const segments = canonicalPath.split('/').filter(Boolean);
+const shortTitle = title.split(/ — | \| /)[0].trim();
+const crumbName = (seg: string) => seg.charAt(0).toUpperCase() + seg.slice(1).replace(/-/g, ' ');
+const breadcrumb =
+  segments.length === 0 || noindex
+    ? null
+    : {
+        '@type': 'BreadcrumbList',
+        '@id': `${canonical}#breadcrumb`,
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE}/` },
+          ...segments.map((seg, i) => ({
+            '@type': 'ListItem',
+            position: i + 2,
+            name: i === segments.length - 1 ? shortTitle : crumbName(seg),
+            item: new URL(`/${segments.slice(0, i + 1).join('/')}/`, SITE).href,
+          })),
+        ],
+      };
+
+const webPage: Record<string, unknown> = {
+  '@type': pageType,
+  '@id': pageId,
+  url: canonical,
+  name: title,
+  description,
+  inLanguage: 'en',
+  isPartOf: { '@id': WEBSITE_ID },
+  about: { '@id': PERSON_ID },
+  ...(breadcrumb ? { breadcrumb: { '@id': breadcrumb['@id'] } } : {}),
+  ...(pageType === 'ProfilePage' ? { mainEntity: { '@id': PERSON_ID } } : {}),
+};
+
+const schemaGraph = {
+  '@context': 'https://schema.org',
+  '@graph': [person, website, webPage, ...(breadcrumb ? [breadcrumb] : [])],
 };
 ---
 
@@ -79,7 +143,7 @@ const personSchema = {
   <meta name="author" content="Emon Hossain" />
   <meta name="robots" content={noindex ? 'noindex, follow' : 'index, follow, max-image-preview:large'} />
   <meta name="theme-color" content="#0F172A" />
-  <script type="application/ld+json" set:html={JSON.stringify(personSchema)} />
+  <script type="application/ld+json" set:html={JSON.stringify(schemaGraph)} />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" />
