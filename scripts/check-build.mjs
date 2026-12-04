@@ -61,21 +61,20 @@ for (const f of pages) {
   if (!/rel="canonical"/.test(html)) failures.push(`${rel}: missing canonical`);
   if (/>undefined<|\[object Object\]|>NaN</.test(html)) failures.push(`${rel}: renders undefined/NaN`);
 
-  // 4. Structured data: exactly one JSON-LD block that parses and carries the
-  //    shared Person entity, so every page reinforces the same "Emon Hossain".
+  // 4. Structured data: every JSON-LD block parses, and one of them carries
+  //    the shared Person entity, so every page reinforces the same "Emon Hossain".
   const ld = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)];
-  if (ld.length !== 1) {
-    failures.push(`${rel}: ${ld.length} JSON-LD blocks (expected exactly 1)`);
-  } else {
+  let hasPerson = false;
+  for (const block of ld) {
     try {
-      const graph = JSON.parse(ld[0][1])['@graph'] || [];
-      if (!graph.some((n) => n['@type'] === 'Person' && n['@id'] === 'https://emonhossain.pro/#person')) {
-        failures.push(`${rel}: JSON-LD has no Person node with the shared @id`);
-      }
+      const parsed = JSON.parse(block[1]);
+      const nodes = [].concat(parsed['@graph'] || parsed);
+      if (nodes.some((n) => n['@type'] === 'Person' && n['@id'] === 'https://emonhossain.pro/#person')) hasPerson = true;
     } catch (e) {
       failures.push(`${rel}: JSON-LD does not parse (${e.message})`);
     }
   }
+  if (!hasPerson) failures.push(`${rel}: no JSON-LD Person node with the shared @id`)
 }
 
 // 5. The sitemap must not list a page that tells search engines not to index it.

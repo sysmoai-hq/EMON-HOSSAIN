@@ -14,7 +14,7 @@ export interface Props {
    * ProfilePage (its main entity is the Person), contact is a ContactPage,
    * listing pages are CollectionPage. Defaults to WebPage.
    */
-  pageType?: 'WebPage' | 'ProfilePage' | 'AboutPage' | 'ContactPage' | 'CollectionPage';
+  pageType?: 'WebPage' | 'ProfilePage' | 'ContactPage' | 'CollectionPage';
 }
 
 const { title, description, ogTitle, ogImage, noindex = false, pageType = 'WebPage' } = Astro.props;
@@ -46,9 +46,7 @@ const PERSON_ID = `${SITE}/#person`;
 const WEBSITE_ID = `${SITE}/#website`;
 const pageId = `${canonical}#webpage`;
 
-// sameAs must only list profiles that ARE this person. Business sites are not
-// the person, and sysmoai.com / bangladeshai.org currently return HTTP 402,
-// so they were removed. LinkedIn URL is from Emon's own startup-programme kit.
+// sameAs must only list profiles that ARE this person (not business sites).
 // Add GitHub / X / YouTube here only after confirming the profile is his.
 const person = {
   '@type': 'Person',
@@ -82,7 +80,7 @@ const segments = canonicalPath.split('/').filter(Boolean);
 const shortTitle = title.split(/ — | \| /)[0].trim();
 const crumbName = (seg: string) => seg.charAt(0).toUpperCase() + seg.slice(1).replace(/-/g, ' ');
 const breadcrumb =
-  segments.length === 0
+  segments.length === 0 || noindex
     ? null
     : {
         '@type': 'BreadcrumbList',
