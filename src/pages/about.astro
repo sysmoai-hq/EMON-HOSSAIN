@@ -1,18 +1,23 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { CONTACT } from '../data/site';
 ---
 
 <BaseLayout
-  title="About Emon Hossain — AI Systems Architect"
-  description="I build systems that save time and generate leverage. BBA NSU 2021. Founder of SYSmoAI, AI Premium Shop, and BangladeshAI. Based in Dhaka."
+  title="About Emon Hossain — AI Systems Architect in Dhaka"
+  description="Emon Hossain is an AI systems architect in Dhaka building no-code and AI automation for Bangladeshi businesses. Founder of SYSmoAI and AI Premium Shop."
   ogTitle="About Emon Hossain — AI Systems Architect"
 >
   <div class="container" style="padding: 4rem 1.5rem; max-width: 48rem;">
     <div class="about-intro">
       <div>
         <div class="eyebrow">ABOUT</div>
-        <h1 style="font-size: 1.875rem; font-weight: 700; color: var(--brand-ink); margin-top: 1rem;">Practitioner, Not Theorist</h1>
-        <p style="color: var(--brand-stone-600); font-size: 1.125rem; margin-top: 1.5rem; line-height: 1.7;">
+        <h1 style="font-size: 1.875rem; font-weight: 700; color: var(--brand-ink); margin-top: 1rem;">About Emon Hossain</h1>
+        <p style="color: var(--brand-ink); font-size: 1.25rem; font-weight: 600; margin-top: 0.75rem;">Practitioner, not theorist.</p>
+        <p style="color: var(--brand-stone-600); font-size: 1.125rem; margin-top: 1rem; line-height: 1.7;">
+          Emon Hossain is an AI systems architect based in Dhaka, Bangladesh. He designs and builds no-code and AI automation (Make.com, n8n, Notion, WhatsApp) for Bangladeshi businesses through SYSmoAI, his consulting practice, and runs AI Premium Shop, an AI subscription store.
+        </p>
+        <p style="color: var(--brand-stone-600); font-size: 1.125rem; margin-top: 1rem; line-height: 1.7;">
           I build systems that save time and generate leverage. My work sits at the intersection of process automation, AI integration, and Bangladesh's digital infrastructure.
         </p>
       </div>
@@ -36,6 +41,26 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     </style>
 
     <div style="margin-top: 4rem; display: flex; flex-direction: column; gap: 3rem;">
+      <!-- Quick facts: plain, verifiable statements for readers and search engines -->
+      <section aria-labelledby="facts-heading">
+        <h2 id="facts-heading" style="font-size: 1.25rem; font-weight: 700; color: var(--brand-ink); margin-bottom: 1rem;">Quick facts</h2>
+        <dl class="about-facts">
+          <div><dt>Based in</dt><dd>Dhaka, Bangladesh</dd></div>
+          <div><dt>Works on</dt><dd>AI and no-code automation for businesses: workflows, CRMs, WhatsApp follow-up, reporting</dd></div>
+          <div><dt>Tools</dt><dd>Make.com, n8n, Zapier, Notion, Airtable, Python, OpenAI and Anthropic models</dd></div>
+          <div><dt>Runs</dt><dd>SYSmoAI (consulting practice) · AI Premium Shop · BangladeshAI (research initiative)</dd></div>
+          <div><dt>Education</dt><dd>BBA, North South University (2021)</dd></div>
+          <div><dt>Contact</dt><dd><a href="/contact/">Contact form</a> · <a href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a> · <a href="https://www.linkedin.com/in/emonhossainpro/" rel="me noopener" target="_blank">LinkedIn</a></dd></div>
+        </dl>
+        <style>
+          .about-facts { display: grid; gap: 0.75rem; font-size: 0.875rem; }
+          .about-facts div { display: grid; gap: 0.25rem; padding-bottom: 0.75rem; border-bottom: 1px solid var(--brand-stone-200); }
+          .about-facts dt { color: var(--brand-stone-500); font-size: 0.6875rem; text-transform: uppercase; letter-spacing: 0.1em; }
+          .about-facts dd { color: var(--brand-ink); }
+          .about-facts a { color: var(--brand-indigo); text-decoration: underline; text-underline-offset: 2px; }
+          @media (min-width: 640px) { .about-facts div { grid-template-columns: 9rem 1fr; gap: 1rem; } }
+        </style>
+      </section>
       <!-- Story -->
       <section>
         <h2 style="font-size: 1.25rem; font-weight: 700; color: var(--brand-ink); margin-bottom: 1rem;">The Story</h2>
@@ -89,7 +114,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
             <div>
               <div style="color: var(--brand-stone-400); font-size: 0.625rem; text-transform: uppercase; letter-spacing: 0.1em;">2024 — Present</div>
               <h3 style="font-weight: 700; color: var(--brand-ink); margin-top: 0.25rem;">Founder, AI Premium Shop</h3>
-              <p style="color: var(--brand-stone-600); font-size: 0.875rem; margin-top: 0.25rem;">Building Bangladesh's AI subscription marketplace. Thousands of customers served.</p>
+              <p style="color: var(--brand-stone-600); font-size: 0.875rem; margin-top: 0.25rem;">Building Bangladesh's AI subscription marketplace.</p>
             </div>
           </div>
           <div style="display: flex; gap: 1rem;">
@@ -109,6 +134,16 @@ import BaseLayout from '../layouts/BaseLayout.astro';
             </div>
           </div>
         </div>
+      </section>
+      <!-- Next steps: internal links so the profile page connects to the rest of the site -->
+      <section>
+        <h2 style="font-size: 1.25rem; font-weight: 700; color: var(--brand-ink); margin-bottom: 1rem;">Work with me</h2>
+        <p style="color: var(--brand-stone-600); font-size: 0.875rem; line-height: 1.8;">
+          See the <a href="/services/" class="about-link">services and engagement options</a>, read how I think about
+          <a href="/philosophy/" class="about-link">deterministic systems and AI</a>, browse my
+          <a href="/writing/" class="about-link">writing</a>, or <a href="/contact/" class="about-link">get in touch</a>.
+        </p>
+        <style>.about-link { color: var(--brand-indigo); text-decoration: underline; text-underline-offset: 2px; }</style>
       </section>
     </div>
   </div>
