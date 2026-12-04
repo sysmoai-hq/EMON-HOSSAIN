@@ -1,0 +1,80 @@
+keyword,language,cluster,intent,search_volume_bd,search_volume_us,kd_or_competition,target_url,page_status,priority,source
+emon hossain,en,brand/name,navigational,140,20,bd KD n/a comp 0.33 | us KD n/a comp 0.33,/,existing,P1,semrush-bd+us
+emon hossain ai,en,brand/name,navigational,n/a,n/a,n/a,/,existing,P1,semrush-bd (no data) + websearch
+emon hossain dhaka,en,brand/name,navigational,n/a,n/a,n/a,/contact/,existing,P2,semrush-bd (no data) + websearch
+emon hossain automation,en,brand/name,navigational,n/a,n/a,n/a,/about/,existing,P2,semrush-bd (no data) + websearch
+ইমন হোসেন,bn,brand/name,navigational,n/a,n/a,n/a,/about/,update (add Bangla name to page + schema alternateName),P2,semrush-bd (no data) + websearch
+sysmoai,en,brand/name,navigational,n/a,n/a,n/a,/sysmoai/,existing,P2,semrush-bd (no data)
+emon hossain sysmoai,en,brand/name,navigational,n/a,n/a,n/a,/sysmoai/,existing,P2,websearch
+ai consultant bangladesh,en,about/E-E-A-T,commercial,n/a,n/a,n/a,/about/,update,P1,semrush-bd (no data) + judgement
+ai expert in bangladesh,en,about/E-E-A-T,commercial,n/a,n/a,n/a,/about/,update,P2,semrush-bd (no data) + judgement
+ai consultant,en,about/E-E-A-T,commercial,10,3600,bd KD n/a comp 0 | us KD 64 comp 0.27,/about/,update,P2,semrush-bd+us
+automation expert,en,about/E-E-A-T,commercial,20,n/a,bd KD n/a comp 0.14,/about/,update,P2,semrush-bd
+n8n expert,en,about/E-E-A-T,commercial,n/a,30,us KD 46 comp 0.70,/services/,update,P2,semrush-bd (no data) + semrush-us
+make.com expert,en,about/E-E-A-T,transactional,n/a,30,us KD 9 comp 0.23,/services/,update,P2,semrush-us
+zapier expert,en,about/E-E-A-T,commercial,n/a,140,us KD 19 comp 0.39,/services/,update,P3,semrush-us
+ai keynote speaker,en,about/E-E-A-T,commercial,n/a,720,us KD 23 comp 0.35,/speaking/,existing,P3,semrush-us
+ai speaker,en,about/E-E-A-T,commercial,10,n/a,bd KD n/a comp 0.04,/speaking/,existing,P3,semrush-bd
+ai workshop for business,en,about/E-E-A-T,commercial,n/a,30,us KD n/a comp 0.86,/speaking/,existing,P3,semrush-us
+personal branding,en,about/E-E-A-T,informational,210,n/a,bd KD n/a comp 0.03,/blog/founder-branding/,update,P2,semrush-bd
+founder branding,en,about/E-E-A-T,informational,n/a,90,us KD 36 comp 0.17,/blog/founder-branding/,existing,P2,semrush-bd (no data) + semrush-us
+personal brand vs company brand,en,about/E-E-A-T,informational,n/a,20,us KD n/a comp 0.33,/blog/founder-branding/,existing,P3,semrush-us
+ai automation,en,services,informational,110,12100,bd KD n/a comp 0.15 | us KD 74 comp 0.36,/,existing,P2,semrush-bd+us
+ai automation consultant,en,services,commercial,n/a,590,us KD 21 comp 0.10 (CPC 17.89),/services/,update,P1,semrush-us
+ai automation for small business,en,services,commercial,n/a,210,us KD 39 comp 0.36 (CPC 11.60),/services/,update,P1,semrush-us
+ai automation bangladesh,en,services,commercial,n/a,n/a,n/a,/services/,update,P1,semrush-bd (no data) + judgement
+ai automation services,en,services,commercial,n/a,n/a,n/a,/services/,existing,P2,semrush-bd (no data)
+ai automation agency,en,services,commercial,n/a,3600,us KD 47 comp 0.17,/sysmoai/,existing,P3,semrush-bd (no data) + semrush-us
+business automation,en,services,commercial,320,n/a,bd KD n/a comp 0.09,/services/,update,P1,semrush-bd
+business automation bangladesh,en,services,commercial,n/a,n/a,n/a,/services/,update,P2,semrush-bd (no data)
+workflow automation,en,services,commercial,50,n/a,bd KD n/a comp 0.31,/services/,update,P2,semrush-bd
+business process automation,en,services,informational,n/a,5400,us KD 51 comp 0.24 (CPC 29.17),/services/,update,P3,semrush-us
+ai for business,en,services,informational,140,n/a,bd KD n/a comp 0.36,/services/,update,P2,semrush-bd
+ai consulting for small business,en,services,commercial,n/a,260,us KD 22 comp 0.38,/services/,update,P2,semrush-us
+ai audit,en,services,commercial,n/a,1300,us KD 54 comp 0.46,/services/,update,P2,semrush-us
+ai readiness assessment,en,services,commercial,n/a,1900,us KD 44 comp 0.49 (CPC 17.72),/services/,update,P2,semrush-us
+ai in bangladesh,en,services,informational,n/a,20,us KD n/a comp 0.33,/bangladeshai/,existing,P2,semrush-bd (no data) + semrush-us
+ai readiness,en,services,informational,n/a,n/a,n/a,/bangladeshai/,existing,P3,semrush-bd (no data)
+ai policy bangladesh,en,services,informational,n/a,n/a,n/a,/bangladeshai/,existing,P3,semrush-bd (no data)
+notion ceo os,en,services,navigational,n/a,n/a,n/a,/resources/,existing,P3,semrush-bd (no data)
+ai hype vs reality,en,articles: AI for business,informational,n/a,110,us KD 37 comp 0.02,/blog/ai-from-hype/,update,P1,semrush-us
+ai automation examples,en,articles: AI for business,informational,n/a,260,us KD 40 comp 0.39,/blog/ai-from-hype/,update,P1,semrush-us
+ai for small business,en,articles: AI for business,informational,n/a,6600,us KD 48 comp 0.06,/blog/ai-for-small-business-bangladesh/,new,P2,semrush-bd (no data) + semrush-us
+how to use ai in small business,en,articles: AI for business,informational,n/a,30,us KD n/a comp 0.11,/blog/ai-for-small-business-bangladesh/,new,P2,semrush-bd (no data) + semrush-us
+ai agent,en,articles: AI agents,informational,110,n/a,bd KD n/a comp 0.01,/blog/ai-agents-for-small-business/,new,P2,semrush-bd
+ai agents,en,articles: AI agents,informational,110,n/a,bd KD n/a comp 0.01,/blog/ai-agents-for-small-business/,new,P2,semrush-bd
+ai agent for business,en,articles: AI agents,commercial,n/a,260,us KD 42 comp 0.02 (CPC 27.76),/blog/ai-agents-for-small-business/,new,P2,semrush-us
+how to build an ai agent,en,articles: AI agents,informational,n/a,3600,us KD 54 comp 0.52,/blog/ai-agents-for-small-business/,new,P3,semrush-us
+এআই,bn,articles: Bangla AI explainers,informational,14800,n/a,bd KD 35 comp 0.03,/blog/ai-ki-bangla/,new,P2,semrush-bd
+কৃত্রিম বুদ্ধিমত্তা,bn,articles: Bangla AI explainers,informational,0,n/a,bd volume 0,/blog/ai-ki-bangla/,new,P4,semrush-bd
+হোয়াটসঅ্যাপ অটোমেশন,bn,articles: WhatsApp automation,informational,n/a,n/a,n/a,/blog/whatsapp-automation-bangla/,new,P2,semrush-bd (no data) + judgement
+whatsapp automation,en,articles: WhatsApp automation,commercial,20,320,bd KD n/a comp 0.52 | us KD 24 comp 0.23,/blog/whatsapp-automation-small-business/,new,P1,semrush-bd+us
+whatsapp automation bangladesh,en,articles: WhatsApp automation,commercial,n/a,n/a,n/a,/blog/whatsapp-automation-small-business/,new,P1,semrush-bd (no data) + judgement
+how to automate whatsapp messages,en,articles: WhatsApp automation,informational,n/a,40,us KD 16 comp 0.03,/blog/whatsapp-automation-small-business/,new,P2,semrush-us
+lead follow up automation,en,articles: WhatsApp automation,commercial,n/a,50,us KD n/a comp 0.26 (CPC 21.96),/blog/whatsapp-lead-follow-up/,new,P1,semrush-us
+whatsapp chatbot,en,articles: WhatsApp automation,commercial,10,n/a,bd KD n/a comp 0.34,/blog/whatsapp-automation-small-business/,new,P2,semrush-bd
+whatsapp ai chatbot,en,articles: WhatsApp automation,commercial,n/a,390,us KD 70 comp 0.18,/blog/whatsapp-automation-small-business/,new,P3,semrush-us
+whatsapp business api,en,articles: WhatsApp automation,informational,n/a,2900,us KD 84 comp 0.37,/blog/whatsapp-automation-small-business/,new,P4,semrush-bd (no data) + semrush-us
+messenger chatbot,en,articles: chatbots,commercial,70,n/a,bd KD n/a comp 0.25,/blog/facebook-messenger-chatbot-bangladesh/,new,P2,semrush-bd
+facebook messenger chatbot,en,articles: chatbots,commercial,20,n/a,bd KD n/a comp 0.33,/blog/facebook-messenger-chatbot-bangladesh/,new,P2,semrush-bd
+ai chatbot for business,en,articles: chatbots,commercial,20,n/a,bd KD n/a comp 0.18,/blog/facebook-messenger-chatbot-bangladesh/,new,P2,semrush-bd
+n8n,en,articles: n8n / Make / Zapier,navigational,18100,n/a,bd KD 46 comp 0.12,/blog/n8n-automation-examples/,new,P3,semrush-bd
+n8n automation,en,articles: n8n / Make / Zapier,informational,1600,2900,bd KD 58 comp 0.27 | us KD 54 comp 0.45,/blog/n8n-automation-examples/,new,P1,semrush-bd+us
+n8n tutorial,en,articles: n8n / Make / Zapier,informational,n/a,1000,us KD 54 comp 0.28,/blog/n8n-automation-examples/,new,P3,semrush-bd (no data) + semrush-us
+n8n whatsapp,en,articles: n8n / Make / Zapier,informational,n/a,480,us KD 26 comp 0.21,/blog/n8n-whatsapp-automation/,new,P1,semrush-us
+n8n vs make,en,articles: n8n / Make / Zapier,commercial,n/a,720,us KD 33 comp 0.21,/blog/n8n-vs-make-vs-zapier/,new,P1,semrush-bd (no data) + semrush-us
+n8n vs zapier,en,articles: n8n / Make / Zapier,commercial,n/a,1600,us KD 36 comp 0.21,/blog/n8n-vs-make-vs-zapier/,new,P1,semrush-bd (no data) + semrush-us
+make vs zapier,en,articles: n8n / Make / Zapier,commercial,n/a,590,us KD 30 comp 0.33,/blog/n8n-vs-make-vs-zapier/,new,P1,semrush-us
+zapier,en,articles: n8n / Make / Zapier,navigational,5400,n/a,bd KD 60 comp 0.29,/blog/n8n-vs-make-vs-zapier/,new,P4,semrush-bd
+n8n self hosted,en,articles: n8n / Make / Zapier,informational,n/a,1300,us KD 59 comp 0.37,/blog/n8n-self-hosted-guide/,new,P3,semrush-us
+make.com tutorial,en,articles: n8n / Make / Zapier,informational,n/a,480,us KD 47 comp 0.12,/blog/simple-systems/,update,P3,semrush-us
+make.com whatsapp,en,articles: n8n / Make / Zapier,informational,n/a,20,us KD n/a comp 0.33,/blog/simple-systems/,update,P2,semrush-us
+no code automation,en,articles: no-code systems,informational,20,390,bd KD n/a comp 0.54 | us KD 50 comp 0.19,/blog/simple-systems/,update,P2,semrush-bd+us
+no code,en,articles: no-code systems,informational,90,n/a,bd KD n/a comp 0.35,/philosophy/,existing,P3,semrush-bd
+no code ai,en,articles: no-code systems,informational,n/a,480,us KD 46 comp 0.43,/blog/simple-systems/,update,P3,semrush-us
+notion crm,en,articles: no-code systems,informational,n/a,880,us KD 31 comp 0.59,/blog/notion-crm-small-business/,new,P2,semrush-us
+crm for small business,en,articles: no-code systems,commercial,20,n/a,bd KD n/a comp 0.57,/blog/notion-crm-small-business/,new,P3,semrush-bd
+lead management system,en,articles: no-code systems,commercial,20,n/a,bd KD n/a comp 0.55,/blog/notion-crm-small-business/,new,P3,semrush-bd
+google sheets automation,en,articles: no-code systems,informational,20,n/a,bd KD n/a comp 0.05,/blog/google-sheets-automation/,new,P3,semrush-bd
+seo expert in bangladesh,en,services (HOLD: not offered on site yet),commercial,1600,n/a,bd KD 23,/services/seo/,new,HOLD (Emon decision),semrush-bd (sprint demand research 2026-12-04)
+best seo expert in bangladesh,en,services (HOLD: not offered on site yet),commercial,1300,n/a,bd KD 15,/services/seo/,new,HOLD (Emon decision),semrush-bd (sprint demand research 2026-12-04)
