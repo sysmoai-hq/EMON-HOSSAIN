@@ -75,9 +75,21 @@ for (const f of pages) {
     }
   }
   if (!hasPerson) failures.push(`${rel}: no JSON-LD Person node with the shared @id`)
+
+  // 5. Internal page links must carry the trailing slash. The host serves
+  //    <route>/index.html and 308-redirects /about -> /about/, so a slash-less
+  //    link costs every visitor and crawler an extra round trip. Links to
+  //    files (/favicon.svg, /sitemap.xml) are exempt.
+  const slashless = new Set();
+  for (const m of html.matchAll(/href="(\/[^"#?]*)(?:[?#][^"]*)?"/g)) {
+    const target = m[1];
+    if (target.startsWith('//') || target.endsWith('/') || /\.[a-z0-9]+$/i.test(target)) continue;
+    slashless.add(target);
+  }
+  for (const target of slashless) failures.push(`${rel}: internal link "${target}" has no trailing slash (308 redirect)`);
 }
 
-// 5. The sitemap must not list a page that tells search engines not to index it.
+// 6. The sitemap must not list a page that tells search engines not to index it.
 const sitemapPath = join(DIST, 'sitemap.xml');
 if (existsSync(sitemapPath)) {
   const locs = [...readFileSync(sitemapPath, 'utf8').matchAll(/<loc>https:\/\/emonhossain\.pro(\/[^<]*)<\/loc>/g)].map((m) => m[1]);
