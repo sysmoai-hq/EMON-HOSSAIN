@@ -29,14 +29,16 @@ const canonicalPath = Astro.url.pathname.endsWith('/')
   : `${Astro.url.pathname}/`;
 const canonical = new URL(canonicalPath, SITE).href;
 const socialImage = new URL(ogImage ?? '/og-image.png', SITE).href;
-const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+// Nav hrefs carry the trailing slash (the host 308-redirects the slash-less
+// form), so compare against the slashed path when marking the current page.
+const path = canonicalPath;
 
 const navLinks = [
-  { href: '/about', label: 'About' },
-  { href: '/services', label: 'Services' },
-  { href: '/writing', label: 'Writing' },
-  { href: '/resources', label: 'Resources' },
-  { href: '/contact', label: 'Contact' },
+  { href: '/about/', label: 'About' },
+  { href: '/services/', label: 'Services' },
+  { href: '/writing/', label: 'Writing' },
+  { href: '/resources/', label: 'Resources' },
+  { href: '/contact/', label: 'Contact' },
 ];
 
 // One connected schema.org graph per page. Every page points at the same
@@ -615,8 +617,8 @@ const schemaGraph = {
               <a href={link.href} aria-current={path === link.href ? 'page' : undefined}>{link.label}</a>
             </li>
           ))}
-          <li><a href="/philosophy">Philosophy</a></li>
-          <li><a href="/speaking">Speaking</a></li>
+          <li><a href="/philosophy/">Philosophy</a></li>
+          <li><a href="/speaking/">Speaking</a></li>
           <li><a href="/contact/?topic=AI+Profit+Audit+%E2%80%94+4%2C999+BDT" class="menu-cta">Book AI Profit Audit &rarr;</a></li>
         </ul>
       </div>
@@ -638,21 +640,21 @@ const schemaGraph = {
         <div>
           <h2 class="footer-h">Emon</h2>
           <ul>
-            <li><a href="/about">About</a></li>
-            <li><a href="/philosophy">Philosophy</a></li>
-            <li><a href="/writing">Writing</a></li>
-            <li><a href="/speaking">Speaking</a></li>
-            <li><a href="/resources">Resources</a></li>
-            <li><a href="/newsletter">Newsletter</a></li>
-            <li><a href="/contact">Contact</a></li>
+            <li><a href="/about/">About</a></li>
+            <li><a href="/philosophy/">Philosophy</a></li>
+            <li><a href="/writing/">Writing</a></li>
+            <li><a href="/speaking/">Speaking</a></li>
+            <li><a href="/resources/">Resources</a></li>
+            <li><a href="/newsletter/">Newsletter</a></li>
+            <li><a href="/contact/">Contact</a></li>
           </ul>
         </div>
         <div>
           <h2 class="footer-h">Ventures</h2>
           <ul>
-            <li><a href="/sysmoai">SYSmoAI</a></li>
-            <li><a href="/bangladeshai">BangladeshAI</a></li>
-            <li><a href="/services">Services &amp; Pricing</a></li>
+            <li><a href="/sysmoai/">SYSmoAI</a></li>
+            <li><a href="/bangladeshai/">BangladeshAI</a></li>
+            <li><a href="/services/">Services &amp; Pricing</a></li>
             <li><a href="https://aipremiumshop.com" rel="noopener">AI Premium Shop</a></li>
             <li><a href="/contact/">Book a Call</a></li>
           </ul>
@@ -669,15 +671,15 @@ const schemaGraph = {
       <div class="footer-bottom">
         <p>&copy; {year} Emon Hossain. All rights reserved.</p>
         <div class="footer-bottom-links">
-          <a href="/privacy">Privacy Policy</a>
-          <a href="/terms">Terms of Service</a>
+          <a href="/privacy/">Privacy Policy</a>
+          <a href="/terms/">Terms of Service</a>
         </div>
       </div>
     </div>
   </footer>
 
   <div class="cookie-bar" id="cookie-bar" hidden>
-    <span>We use cookies to analyze site traffic and improve performance. No personal data is sold. <a href="/privacy">Privacy Policy</a></span>
+    <span>We use cookies to analyze site traffic and improve performance. No personal data is sold. <a href="/privacy/">Privacy Policy</a></span>
     <button class="decline" id="cookie-decline" type="button">Decline non-essential</button>
     <button class="accept" id="cookie-accept" type="button">Accept all</button>
   </div>
