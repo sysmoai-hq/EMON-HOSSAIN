@@ -1,0 +1,41 @@
+name: Build check (no deploy)
+
+# Runs the same gate a person runs before a manual deploy (`npm run build`
+# = astro build + scripts/check-build.mjs) on every pull request aimed at a
+# live-source branch. It reads the repository only: no secrets, no wrangler,
+# no publish step. Deploying stays a manual decision.
+
+on:
+  pull_request:
+    branches:
+      - 'site/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Install locked dependencies
+        run: npm ci --no-fund --no-audit
+
+      - name: Build and run the gate
+        run: npm run build
