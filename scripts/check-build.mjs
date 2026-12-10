@@ -32,25 +32,34 @@ const FOREIGN_CONTACT = [
   { label: 'wa.me link', re: /wa\.me\//i },
 ];
 
-// 1b. Claims with no proof on record must not come back. Add a claim here only
-//     once it has been removed from the site; delete the entry when written
-//     proof (and, for a client, their permission) exists.
+// 1b. Claims that must not appear: ones removed for lack of proof, and ones
+//     that are untrue. Delete an entry only when written proof (and, for a
+//     client, their permission) exists. Checked on visible text: tags are
+//     stripped first, so a number and its label in separate elements still match.
+const HOURS = String.raw`\d+\+?\s*(?:hrs?|hours?)\s*(?:\/\s*|(?:a|per|each|every)\s+)(?:week|wk)`;
 const UNPROVEN_CLAIMS = [
-  { label: 'the "Hayder Voice" client case (no proof or permission on record)', re: /Hayder\s+Voice/i },
-  { label: 'a client star rating (no source)', re: /client rating|5(?:&#9733;|★|-star)\s*rating/i },
-  { label: 'an "hours saved" figure (no baseline)', re: /\d+\+?\s*(?:hrs|hours)(?:\/|\s+(?:a|per)\s+)week/i },
-  { label: 'the "67 gaps" figure (no source)', re: /\b67\b[^<]{0,24}\bgaps\b|>67</i },
-  { label: 'a registered-company claim (SYSmoAI is not incorporated)', re: /Private Limited|Pvt\.?\s*Ltd/i },
+  { label: 'the "Hayder Voice" client case (no proof or permission on record)', re: /Hayder/i },
+  { label: 'a client star rating (no source)', re: /client rating|\u2605{3,}|\b5\s*\u2605|\b(?:5|five)[\s-]*stars?\b|\b5\s*\/\s*5\b/i },
+  { label: 'an "hours saved" figure (no baseline)', re: new RegExp(String.raw`${HOURS}[^.]{0,40}\bsav|\bsav\w*[^.]{0,40}${HOURS}`, 'i') },
+  { label: 'the "67 gaps" figure (no source)', re: /\b67\b(?!\s*%)[^.]{0,30}\bgaps\b|\bgaps\b[^.]{0,12}\b67\b/i },
+  { label: 'a registered-company claim (SYSmoAI is not incorporated)', re: /SYSmoAI\s*\(?(?:Private|Pvt)?\.?\)?\s*(?:Limited|Ltd)\b/i },
 ];
+const visibleText = (raw) =>
+  raw
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/&nbsp;|&#160;/gi, ' ')
+    .replace(/&#9733;|&#x2605;/gi, '\u2605')
+    .replace(/\s+/g, ' ');
 
 for (const f of all.filter((x) => /\.(html|js|css|xml|txt|json)$/.test(x))) {
   const text = readFileSync(f, 'utf8');
   for (const c of FOREIGN_CONTACT) {
     if (c.re.test(text)) failures.push(`${relative(DIST, f)}: contains ${c.label}`);
   }
-  if (f.endsWith('.html')) {
+  if (/\.(html|xml|txt|json)$/.test(f)) {
+    const visible = visibleText(text);
     for (const c of UNPROVEN_CLAIMS) {
-      if (c.re.test(text)) failures.push(`${relative(DIST, f)}: states ${c.label}`);
+      if (c.re.test(visible)) failures.push(`${relative(DIST, f)}: states ${c.label}`);
     }
   }
 }
