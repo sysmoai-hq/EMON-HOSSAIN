@@ -101,6 +101,19 @@ if (existsSync(sitemapPath)) {
       failures.push(`sitemap.xml: ${loc} is noindex but listed`);
     }
   }
+
+  // 7. ...and it must list every page that search engines may index, so a new
+  //    page cannot ship without being added to public/sitemap.xml.
+  const listed = new Set(locs);
+  for (const f of pages) {
+    const rel = relative(DIST, f).replace(/\\/g, '/');
+    if (!rel.endsWith('index.html')) continue; // 404.html and other non-route files
+    if (/name="robots" content="noindex/.test(readFileSync(f, 'utf8'))) continue;
+    const route = '/' + rel.slice(0, -'index.html'.length);
+    if (!listed.has(route)) failures.push(`sitemap.xml: ${route} is indexable but not listed`);
+  }
+} else {
+  failures.push('sitemap.xml: missing from the build output');
 }
 
 console.log(`Checked ${pages.length} pages, ${all.length} files.`);
