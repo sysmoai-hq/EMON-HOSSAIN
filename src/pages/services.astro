@@ -1,5 +1,30 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+
+// Every line below restates something already published on this page, on
+// /contact/ or in /terms/. Keep them in step with those pages; add no new
+// promises, prices or results here.
+const steps = [
+  { title: 'Send a message', text: 'Use the contact form or email. Say what you need and which engagement you are looking at.' },
+  { title: 'Agree the scope', text: 'Each engagement has its own statement of work, agreed before work begins. Payment terms and accepted payment methods are confirmed at the proposal stage.' },
+  { title: 'Build and handover', text: 'Work is delivered with documentation and handoff. Upon full payment you own the delivered systems and code.' },
+];
+const faqs = [
+  { q: 'Which engagement should I start with?', a: 'If you are not sure, start with the AI Profit Audit: a 3-day assessment of your current operations. You can also book a free 15-minute discovery call first.' },
+  { q: 'How long does an engagement take?', a: 'The AI Profit Audit takes 3 days. A Workflow Build Sprint takes 7 to 14 days, from scoping to deployment and team training. A 1:1 consultation is booked for a minimum of 2 hours.' },
+  { q: 'How do I pay?', a: 'Payment terms are set per engagement, and accepted payment methods are confirmed at the proposal stage. All prices are in Bangladeshi Taka (BDT) unless otherwise stated.' },
+  { q: 'Who owns the systems you build?', a: 'You do. Upon full payment, you receive full ownership of the delivered systems and code.' },
+  { q: 'When will I hear back?', a: 'Messages are answered within 24 hours. Working hours are Sunday to Thursday, 10 AM to 7 PM Bangladesh time.' },
+];
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faqs.map((f) => ({
+    '@type': 'Question',
+    name: f.q,
+    acceptedAnswer: { '@type': 'Answer', text: f.a },
+  })),
+};
 ---
 
 <BaseLayout
@@ -97,6 +122,33 @@ import BaseLayout from '../layouts/BaseLayout.astro';
         <a href="/contact/?topic=Free+Notion+CEO+OS+kit" class="cta">Get Free Kit &rarr;</a>
       </div>
     </div>
+
+    <section style="margin-top: 4rem;" aria-labelledby="how-it-starts">
+      <h2 id="how-it-starts" style="font-size: 1.5rem; font-weight: 700; color: var(--brand-ink);">How an engagement starts</h2>
+      <ol style="list-style: none; padding: 0; margin-top: 1.5rem; display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));">
+        {steps.map((s, i) => (
+          <li style="background: white; border: 1px solid var(--brand-stone-200); border-radius: 0.75rem; padding: 1.25rem;">
+            <div style="color: var(--brand-indigo); font-weight: 700; font-size: 0.75rem; letter-spacing: 0.1em;">STEP {i + 1}</div>
+            <h3 style="font-weight: 700; color: var(--brand-ink); margin-top: 0.5rem;">{s.title}</h3>
+            <p style="color: var(--brand-stone-600); font-size: 0.875rem; margin-top: 0.5rem; line-height: 1.6;">{s.text}</p>
+          </li>
+        ))}
+      </ol>
+    </section>
+
+    <section style="margin-top: 4rem; max-width: 44rem;" aria-labelledby="services-faq">
+      <h2 id="services-faq" style="font-size: 1.5rem; font-weight: 700; color: var(--brand-ink);">Questions before you book</h2>
+      <div style="margin-top: 1.5rem; display: flex; flex-direction: column; gap: 0.75rem;">
+        {faqs.map((f) => (
+          <details style="background: white; border: 1px solid var(--brand-stone-200); border-radius: 0.75rem; padding: 1rem 1.25rem;">
+            <summary style="font-weight: 600; color: var(--brand-ink); cursor: pointer;">{f.q}</summary>
+            <p style="color: var(--brand-stone-600); font-size: 0.9375rem; margin-top: 0.75rem; line-height: 1.7;">{f.a}</p>
+          </details>
+        ))}
+      </div>
+      <p style="color: var(--brand-stone-500); font-size: 0.8125rem; margin-top: 1rem;">Full details are in the <a href="/terms/" style="color: var(--brand-indigo);">Terms of Service</a>.</p>
+    </section>
+    <script type="application/ld+json" set:html={JSON.stringify(faqSchema)} />
 
     <div style="text-align: center; margin-top: 3rem; padding: 2rem; background: var(--brand-stone-100); border-radius: 1rem;">
       <p style="font-size: 0.875rem; color: var(--brand-stone-600);">Not sure which engagement fits? Start with a free 15-minute discovery call.</p>
