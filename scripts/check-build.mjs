@@ -42,7 +42,7 @@ const UNPROVEN_CLAIMS = [
   { label: 'a client star rating (no source)', re: /client rating|\u2605{3,}|\b5\s*\u2605|\b(?:5|five)[\s-]*stars?\b|\b5\s*\/\s*5\b/i },
   { label: 'an "hours saved" figure (no baseline)', re: new RegExp(String.raw`${HOURS}[^.]{0,40}\bsav|\bsav\w*[^.]{0,40}${HOURS}`, 'i') },
   { label: 'the "67 gaps" figure (no source)', re: /\b67\b(?!\s*%)[^.]{0,30}\bgaps\b|\bgaps\b[^.]{0,12}\b67\b/i },
-  { label: 'a registered-company claim (SYSmoAI is not incorporated)', re: /SYSmoAI\s*\(?(?:Private|Pvt)?\.?\)?\s*(?:Limited|Ltd)\b/i },
+  { label: 'a registered-company claim (SYSmoAI is not incorporated)', re: /SYSmoAI,?\s?\(?(?:Private|Pvt)?\.?\)?\s?(?:Limited|Ltd)\b/i },
 ];
 const visibleText = (raw) =>
   raw
@@ -59,7 +59,8 @@ for (const f of all.filter((x) => /\.(html|js|css|xml|txt|json)$/.test(x))) {
   if (/\.(html|xml|txt|json)$/.test(f)) {
     const visible = visibleText(text);
     for (const c of UNPROVEN_CLAIMS) {
-      if (c.re.test(visible)) failures.push(`${relative(DIST, f)}: states ${c.label}`);
+      // Raw text too, so claims in meta descriptions and alt/title attributes are caught.
+      if (c.re.test(visible) || c.re.test(text)) failures.push(`${relative(DIST, f)}: states ${c.label}`);
     }
   }
 }
