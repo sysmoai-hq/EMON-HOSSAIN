@@ -107,7 +107,7 @@ if (existsSync(sitemapPath)) {
   const listed = new Set(locs);
   for (const f of pages) {
     const rel = relative(DIST, f).replace(/\\/g, '/');
-    if (!rel.endsWith('index.html')) continue; // 404.html and other non-route files
+    if (rel !== 'index.html' && !rel.endsWith('/index.html')) continue; // 404.html and other non-route files
     if (/name="robots" content="noindex/.test(readFileSync(f, 'utf8'))) continue;
     const route = '/' + rel.slice(0, -'index.html'.length);
     if (!listed.has(route)) failures.push(`sitemap.xml: ${route} is indexable but not listed`);
