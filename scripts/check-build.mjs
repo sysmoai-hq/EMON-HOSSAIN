@@ -32,10 +32,26 @@ const FOREIGN_CONTACT = [
   { label: 'wa.me link', re: /wa\.me\//i },
 ];
 
+// 1b. Claims with no proof on record must not come back. Add a claim here only
+//     once it has been removed from the site; delete the entry when written
+//     proof (and, for a client, their permission) exists.
+const UNPROVEN_CLAIMS = [
+  { label: 'the "Hayder Voice" client case (no proof or permission on record)', re: /Hayder\s+Voice/i },
+  { label: 'a client star rating (no source)', re: /client rating|5(?:&#9733;|★|-star)\s*rating/i },
+  { label: 'an "hours saved" figure (no baseline)', re: /\d+\+?\s*(?:hrs|hours)(?:\/|\s+(?:a|per)\s+)week/i },
+  { label: 'the "67 gaps" figure (no source)', re: /\b67\b[^<]{0,24}\bgaps\b|>67</i },
+  { label: 'a registered-company claim (SYSmoAI is not incorporated)', re: /Private Limited|Pvt\.?\s*Ltd/i },
+];
+
 for (const f of all.filter((x) => /\.(html|js|css|xml|txt|json)$/.test(x))) {
   const text = readFileSync(f, 'utf8');
   for (const c of FOREIGN_CONTACT) {
     if (c.re.test(text)) failures.push(`${relative(DIST, f)}: contains ${c.label}`);
+  }
+  if (f.endsWith('.html')) {
+    for (const c of UNPROVEN_CLAIMS) {
+      if (c.re.test(text)) failures.push(`${relative(DIST, f)}: states ${c.label}`);
+    }
   }
 }
 
