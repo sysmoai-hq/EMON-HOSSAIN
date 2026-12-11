@@ -59,7 +59,7 @@ import { CONTACT, CONTACT_TOPICS } from '../data/site';
 
       <div class="field">
         <label for="cf-message">Message</label>
-        <textarea id="cf-message" name="message" rows="4" required></textarea>
+        <textarea id="cf-message" name="message" rows="4" maxlength="1500" required></textarea>
         <span class="err" data-for="cf-message" hidden>Please add a short message.</span>
       </div>
 
@@ -70,7 +70,7 @@ import { CONTACT, CONTACT_TOPICS } from '../data/site';
         webmail users), and the page cannot detect that. So after every submit
         the same message is offered two more ways. Nothing is sent from here.
       -->
-      <div class="form-fallback" id="cf-fallback" role="status" hidden>
+      <div class="form-fallback" id="cf-fallback" tabindex="-1" hidden>
         <p><strong>Email app did not open?</strong> Your message is ready. Send it one of these ways:</p>
         <div class="fallback-actions">
           <a id="cf-gmail" class="btn-outline" href="#" target="_blank" rel="noopener noreferrer">Open in Gmail</a>
@@ -116,8 +116,9 @@ import { CONTACT, CONTACT_TOPICS } from '../data/site';
         font-size: 0.875rem; color: var(--brand-stone-600);
       }
       .form-fallback[hidden] { display: none; }
+      .form-fallback:focus { outline: none; }
       .fallback-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 0.75rem; }
-      .fallback-actions .btn-outline { cursor: pointer; font: inherit; font-size: 0.875rem; background: white; }
+      .fallback-actions .btn-outline { cursor: pointer; font-family: inherit; font-size: 0.875rem; }
       .fallback-note { margin-top: 0.75rem; font-size: 0.8125rem; color: var(--brand-stone-500); }
       .fallback-note a { color: var(--brand-indigo); }
     </style>
@@ -183,7 +184,10 @@ import { CONTACT, CONTACT_TOPICS } from '../data/site';
             '&su=' + encodeURIComponent(subject) +
             '&body=' + encodeURIComponent(body);
           copyNote.textContent = 'Or copy it and email it to ' + CONTACT_EMAIL + '.';
-          document.getElementById('cf-fallback').hidden = false;
+          var panel = document.getElementById('cf-fallback');
+          panel.hidden = false;
+          // Move focus so screen readers announce the panel; no scroll jump.
+          panel.focus({ preventScroll: true });
 
           window.location.href =
             'mailto:' + CONTACT_EMAIL +
