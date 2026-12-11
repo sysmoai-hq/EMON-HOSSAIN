@@ -5,16 +5,16 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 // /contact/ or in /terms/. Keep them in step with those pages; add no new
 // promises, prices or results here.
 const steps = [
-  { title: 'Send a message', text: 'Use the contact form or email. Say what you need and which engagement you are looking at.' },
-  { title: 'Agree the scope', text: 'Each engagement has its own statement of work, agreed before work begins. Payment terms and accepted payment methods are confirmed at the proposal stage.' },
-  { title: 'Build and handover', text: 'Work is delivered with documentation and handoff. Upon full payment you own the delivered systems and code.' },
+  { title: 'Send a message', text: 'Use the contact form or email, and choose what you need.' },
+  { title: 'Agree the scope', text: 'Each engagement has its own statement of work, agreed before work begins. Payment terms are specified per engagement. Accepted payment methods are confirmed at the proposal stage.' },
+  { title: 'Delivery and ownership', text: 'Upon full payment you own the delivered systems and code.' },
 ];
 const faqs = [
-  { q: 'Which engagement should I start with?', a: 'If you are not sure, start with the AI Profit Audit: a 3-day assessment of your current operations. You can also book a free 15-minute discovery call first.' },
+  { q: 'Which engagement should I start with?', a: 'If you are not sure which engagement fits, start with a free 15-minute discovery call. The AI Profit Audit is the "Start Here" engagement: a 3-day assessment of your current operations.' },
   { q: 'How long does an engagement take?', a: 'The AI Profit Audit takes 3 days. A Workflow Build Sprint takes 7 to 14 days, from scoping to deployment and team training. A 1:1 consultation is booked for a minimum of 2 hours.' },
-  { q: 'How do I pay?', a: 'Payment terms are set per engagement, and accepted payment methods are confirmed at the proposal stage. All prices are in Bangladeshi Taka (BDT) unless otherwise stated.' },
-  { q: 'Who owns the systems you build?', a: 'You do. Upon full payment, you receive full ownership of the delivered systems and code.' },
-  { q: 'When will I hear back?', a: 'Messages are answered within 24 hours. Working hours are Sunday to Thursday, 10 AM to 7 PM Bangladesh time.' },
+  { q: 'How do I pay?', a: 'Payment terms are specified per engagement. Accepted payment methods are confirmed at the proposal stage. All prices are in Bangladeshi Taka (BDT) unless otherwise stated.' },
+  { q: 'Who owns the systems you build?', a: 'You do. Upon full payment, you receive full ownership of the delivered systems and code. I retain the right to display delivered work in my portfolio unless otherwise agreed.' },
+  { q: 'When will I hear back?', a: 'Replies come within 24 hours. Working hours are Sunday to Thursday, 10 AM to 7 PM BST.' },
 ];
 const faqSchema = {
   '@context': 'https://schema.org',
@@ -125,7 +125,7 @@ const faqSchema = {
 
     <section style="margin-top: 4rem;" aria-labelledby="how-it-starts">
       <h2 id="how-it-starts" style="font-size: 1.5rem; font-weight: 700; color: var(--brand-ink);">How an engagement starts</h2>
-      <ol style="list-style: none; padding: 0; margin-top: 1.5rem; display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));">
+      <ol role="list" style="list-style: none; padding: 0; margin-top: 1.5rem; display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));">
         {steps.map((s, i) => (
           <li style="background: white; border: 1px solid var(--brand-stone-200); border-radius: 0.75rem; padding: 1.25rem;">
             <div style="color: var(--brand-indigo); font-weight: 700; font-size: 0.75rem; letter-spacing: 0.1em;">STEP {i + 1}</div>
