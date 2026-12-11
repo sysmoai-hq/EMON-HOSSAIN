@@ -59,11 +59,25 @@ import { CONTACT, CONTACT_TOPICS } from '../data/site';
 
       <div class="field">
         <label for="cf-message">Message</label>
-        <textarea id="cf-message" name="message" rows="4" required></textarea>
+        <textarea id="cf-message" name="message" rows="4" maxlength="1500" required></textarea>
         <span class="err" data-for="cf-message" hidden>Please add a short message.</span>
       </div>
 
       <button type="submit" class="btn-primary form-submit">Send message &rarr;</button>
+
+      <!--
+        A mailto: link does nothing on a device with no mail app set up (most
+        webmail users), and the page cannot detect that. So after every submit
+        the same message is offered two more ways. Nothing is sent from here.
+      -->
+      <div class="form-fallback" id="cf-fallback" tabindex="-1" hidden>
+        <p><strong>Email app did not open?</strong> Your message is ready. Send it one of these ways:</p>
+        <div class="fallback-actions">
+          <a id="cf-gmail" class="btn-outline" href="#" target="_blank" rel="noopener noreferrer">Open in Gmail</a>
+          <button type="button" id="cf-copy" class="btn-outline">Copy message</button>
+        </div>
+        <p class="fallback-note" id="cf-copy-note">Or copy it and email it to <a href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a>.</p>
+      </div>
     </form>
 
     <div style="text-align: center; margin-top: 3rem; color: var(--brand-stone-400); font-size: 0.75rem;">
@@ -97,6 +111,17 @@ import { CONTACT, CONTACT_TOPICS } from '../data/site';
       }
       .err { color: #d4183d; font-size: 0.75rem; }
       .form-submit { align-self: flex-start; border: none; cursor: pointer; }
+      .form-fallback {
+        border-top: 1px solid var(--brand-stone-200); padding-top: 1.25rem;
+        font-size: 0.875rem; color: var(--brand-stone-600);
+      }
+      .form-fallback[hidden] { display: none; }
+      .form-fallback:focus { outline: none; }
+      .fallback-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 0.75rem; }
+      .fallback-actions .btn-outline { cursor: pointer; font-family: inherit; font-size: 0.875rem; background: white; }
+      .fallback-actions .btn-outline:hover { background: var(--brand-stone-100); }
+      .fallback-note { margin-top: 0.75rem; font-size: 0.8125rem; color: var(--brand-stone-500); }
+      .fallback-note a { color: var(--brand-indigo); }
     </style>
 
     <script is:inline define:vars={{ CONTACT_EMAIL: CONTACT.email }}>
@@ -148,10 +173,42 @@ import { CONTACT, CONTACT_TOPICS } from '../data/site';
           if (business) lines.push('Business: ' + business);
           lines.push('Interested in: ' + topic, '', message.value.trim(), '', '— Sent from emonhossain.pro');
 
+          var subject = topic + ' — enquiry from emonhossain.pro';
+          var body = lines.join('\n');
+
+          // Prepare the fallback before handing off, so it is on screen if
+          // the mail app never opens.
+          lastMessage = 'To: ' + CONTACT_EMAIL + '\nSubject: ' + subject + '\n\n' + body;
+          document.getElementById('cf-gmail').href =
+            'https://mail.google.com/mail/?view=cm&fs=1' +
+            '&to=' + encodeURIComponent(CONTACT_EMAIL) +
+            '&su=' + encodeURIComponent(subject) +
+            '&body=' + encodeURIComponent(body);
+          copyNote.textContent = 'Or copy it and email it to ' + CONTACT_EMAIL + '.';
+          var panel = document.getElementById('cf-fallback');
+          panel.hidden = false;
+          // Move focus so screen readers announce the panel; no scroll jump.
+          panel.focus({ preventScroll: true });
+
           window.location.href =
             'mailto:' + CONTACT_EMAIL +
-            '?subject=' + encodeURIComponent(topic + ' — enquiry from emonhossain.pro') +
-            '&body=' + encodeURIComponent(lines.join('\n'));
+            '?subject=' + encodeURIComponent(subject) +
+            '&body=' + encodeURIComponent(body);
+        });
+
+        var lastMessage = '';
+        var copyNote = document.getElementById('cf-copy-note');
+        document.getElementById('cf-copy').addEventListener('click', function () {
+          function done(ok) {
+            copyNote.textContent = ok
+              ? 'Copied. Paste it into an email to ' + CONTACT_EMAIL + '.'
+              : 'Could not copy automatically. Please email ' + CONTACT_EMAIL + ' directly.';
+          }
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(lastMessage).then(function () { done(true); }, function () { done(false); });
+          } else {
+            done(false);
+          }
         });
       })();
     </script>
