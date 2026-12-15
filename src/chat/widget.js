@@ -129,9 +129,12 @@ export function start(api) {
     }
     failed = null;
     add({ who: 'visitor', text });
-    add({ who: 'ai', text: answer.reply });
+    answer.replies.forEach((reply) => add({ who: 'ai', text: reply }));
     if (input.value.trim() === text) input.value = '';
-    setBusy(false, answer.handover ? 'For a person, use the Contact page or write to contact@emonhossain.pro.' : '');
+    // The team cannot write back into this chat, so always show how to reach it.
+    const person = 'For a person, use the Contact page or write to contact@emonhossain.pro.';
+    if (!answer.replies.length) setBusy(false, `Your message arrived, but the AI has no reply to it. ${person}`);
+    else setBusy(false, answer.handoff ? person : '');
     input.focus();
   });
 

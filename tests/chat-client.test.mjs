@@ -21,21 +21,26 @@ test('a message carries this unit only, and no cookies', async () => {
   let call;
   const r = await sendMessage(msg, async (url, init) => {
     call = { url, init };
-    return { ok: true, json: async () => ({ reply: 'Hi', handover: true }) };
+    return { ok: true, json: async () => ({ replies: ['Hi', 'There'], handoff: true, handoff_reason: 'x', lang: 'en' }) };
   });
-  assert.deepEqual(r, { reply: 'Hi', handover: true });
-  assert.equal(call.url, `${API}/web/chat`);
+  assert.deepEqual(r, { replies: ['Hi', 'There'], handoff: true });
+  assert.equal(call.url, `${API}/web/v1/chat`);
   assert.equal(call.init.credentials, 'omit');
   assert.deepEqual(JSON.parse(call.init.body), {
     business_id: 'emonpro', session_id: 's1', message_id: 'm1', text: 'Hello', lang: 'en', page: '/services/',
   });
 });
 
-test('errors, empty replies and network failures all give null', async () => {
+test('errors, unknown shapes and network failures all give null', async () => {
   assert.equal(await sendMessage(msg, respond({ error: 'off' }, false)), null);
-  assert.equal(await sendMessage(msg, respond({ reply: '  ' })), null);
+  assert.equal(await sendMessage(msg, respond({ reply: 'old shape' })), null);
   assert.equal(await sendMessage(msg, respond(null)), null);
   assert.equal(await sendMessage(msg, async () => { throw new Error('offline'); }), null);
+});
+
+test('an empty list of replies is an answer, not a failure', async () => {
+  assert.deepEqual(await sendMessage(msg, respond({ replies: [], handoff: false })), { replies: [], handoff: false });
+  assert.deepEqual(await sendMessage(msg, respond({ replies: ['  ', 'Hi', 5] })), { replies: ['Hi'], handoff: false });
 });
 
 test('deletion counts only when the engine confirms it', async () => {
