@@ -11,7 +11,11 @@ export const SITE_URL = 'https://emonhossain.pro';
 export const CONTACT = {
   email: 'contact@emonhossain.pro',
   location: 'Dhaka, Bangladesh',
-  hours: 'Sun-Thu 10 AM - 7 PM BST',
+  /** "BST" reads as British Summer Time to visitors abroad, so spell the zone out. */
+  hours: 'Sunday to Thursday, 10 AM to 7 PM Bangladesh time (GMT+6)',
+  /** The one reply-time promise on the site. Every page renders this string. */
+  replyTime: 'within 24 hours, Sunday to Thursday',
+  linkedin: 'https://www.linkedin.com/in/emonhossainpro/',
   /**
    * No phone/WhatsApp channel is published for this site. The only number
    * previously used here belonged to AI Premium Shop and was removed on
@@ -35,14 +39,31 @@ export function contactFor(topic: string): string {
   return `/contact/?topic=${encodeURIComponent(topic)}`;
 }
 
+/**
+ * Published prices, one place only. Cards, meta text and the contact form all
+ * read these, so a price cannot say one thing on a card and another in the form.
+ */
+export const PRICES = {
+  audit: '4,999 BDT',
+  sprint: 'From 24,999 BDT',
+  retainer: '14,999 BDT / month',
+  consultation: '4,999 BDT / hour',
+  /** 2-hour minimum at the published hourly price. */
+  consultationMinimum: '2-hour minimum: 9,998 BDT',
+  workshop: 'From 49,999 BDT',
+} as const;
+
 /** Topics offered in the contact form's dropdown. */
-export const CONTACT_TOPICS = [
-  'AI Profit Audit — 4,999 BDT',
-  'Workflow Build Sprint — 24,999+ BDT',
-  'Advisory Retainer — 14,999/mo',
-  '1:1 Consultation — 4,999/hr',
-  'Enterprise Workshop — 49,999+ BDT',
-  'Speaking or workshop enquiry',
-  'Free Notion CEO OS kit',
-  'Something else',
-] as const;
+export const TOPICS = {
+  call: 'Free 15-minute discovery call',
+  audit: `AI Profit Audit — ${PRICES.audit}`,
+  sprint: `Workflow Build Sprint — ${PRICES.sprint}`,
+  retainer: `Advisory Retainer — ${PRICES.retainer}`,
+  consultation: `1:1 Consultation — ${PRICES.consultation} (2-hour minimum)`,
+  workshop: `Enterprise Workshop — ${PRICES.workshop}`,
+  speaking: 'Speaking or workshop enquiry',
+  kit: 'Free Notion CEO OS kit',
+  other: 'Something else',
+} as const;
+
+export const CONTACT_TOPICS = Object.values(TOPICS);

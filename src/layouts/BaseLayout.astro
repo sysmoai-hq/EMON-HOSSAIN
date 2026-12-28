@@ -1,6 +1,6 @@
 ---
 import LogoLockup from '../components/LogoLockup.astro';
-import { CONTACT, PRIMARY_CTA } from '../data/site';
+import { CONTACT, PRIMARY_CTA, TOPICS, contactFor } from '../data/site';
 
 export interface Props {
   title: string;
@@ -36,7 +36,6 @@ const path = canonicalPath;
 const navLinks = [
   { href: '/about/', label: 'About' },
   { href: '/services/', label: 'Services' },
-  { href: '/writing/', label: 'Writing' },
   { href: '/resources/', label: 'Resources' },
   { href: '/contact/', label: 'Contact' },
 ];
@@ -63,7 +62,7 @@ const person = {
   email: CONTACT.email,
   // No `telephone`: the number previously here belonged to AI Premium Shop.
   // Re-add via CONTACT.phone once a number for this brand exists.
-  sameAs: ['https://www.linkedin.com/in/emonhossainpro/'],
+  sameAs: [CONTACT.linkedin],
   knowsAbout: ['AI automation', 'No-code systems', 'Make.com', 'n8n', 'Notion', 'WhatsApp Business API'],
 };
 
@@ -620,7 +619,7 @@ const schemaGraph = {
           ))}
           <li><a href="/philosophy/">Philosophy</a></li>
           <li><a href="/speaking/">Speaking</a></li>
-          <li><a href="/contact/?topic=AI+Profit+Audit+%E2%80%94+4%2C999+BDT" class="menu-cta">Book AI Profit Audit &rarr;</a></li>
+          <li><a href={contactFor(TOPICS.audit)} class="menu-cta">Book AI Profit Audit &rarr;</a></li>
         </ul>
       </div>
     </div>
@@ -643,7 +642,6 @@ const schemaGraph = {
           <ul>
             <li><a href="/about/">About</a></li>
             <li><a href="/philosophy/">Philosophy</a></li>
-            <li><a href="/writing/">Writing</a></li>
             <li><a href="/speaking/">Speaking</a></li>
             <li><a href="/resources/">Resources</a></li>
             <li><a href="/newsletter/">Newsletter</a></li>
@@ -656,8 +654,7 @@ const schemaGraph = {
             <li><a href="/sysmoai/">SYSmoAI</a></li>
             <li><a href="/bangladeshai/">BangladeshAI</a></li>
             <li><a href="/services/">Services &amp; Pricing</a></li>
-            <li><a href="https://aipremiumshop.com" rel="noopener">AI Premium Shop</a></li>
-            <li><a href="/contact/">Book a Call</a></li>
+            <li><a href={contactFor(TOPICS.call)}>Book a Call</a></li>
           </ul>
         </div>
         <div>
@@ -665,6 +662,7 @@ const schemaGraph = {
           <ul>
             <li><a href="mailto:contact@emonhossain.pro">contact@emonhossain.pro</a></li>
             <li><a href="/contact/">Contact form</a></li>
+            <li><a href={CONTACT.linkedin} rel="me noopener" target="_blank">LinkedIn</a></li>
             <li style="color: var(--brand-stone-500); font-size: 0.75rem;">Dhaka, Bangladesh</li>
           </ul>
         </div>

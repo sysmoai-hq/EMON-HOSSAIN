@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { CONTACT, PRICES, TOPICS, contactFor } from '../data/site';
 
 // Every line below restates something already published on this page, on
 // /contact/ or in /terms/. Keep them in step with those pages; add no new
@@ -11,10 +12,10 @@ const steps = [
 ];
 const faqs = [
   { q: 'Which engagement should I start with?', a: 'If you are not sure which engagement fits, start with a free 15-minute discovery call. The AI Profit Audit is the "Start Here" engagement: a 3-day assessment of your current operations.' },
-  { q: 'How long does an engagement take?', a: 'The AI Profit Audit takes 3 days. A Workflow Build Sprint takes 7 to 14 days, from scoping to deployment and team training. A 1:1 consultation is booked for a minimum of 2 hours.' },
+  { q: 'How long does an engagement take?', a: 'The AI Profit Audit takes 3 days. A Workflow Build Sprint takes 7 to 14 days, from scoping to deployment and team training. A 1:1 consultation is booked for a minimum of 2 hours (9,998 BDT).' },
   { q: 'How do I pay?', a: 'Payment terms are specified per engagement. Accepted payment methods are confirmed at the proposal stage. All prices are in Bangladeshi Taka (BDT) unless otherwise stated.' },
   { q: 'Who owns the systems you build?', a: 'You do. Upon full payment, you receive full ownership of the delivered systems and code. I retain the right to display delivered work in my portfolio unless otherwise agreed.' },
-  { q: 'When will I hear back?', a: 'Replies come within 24 hours. Working hours are Sunday to Thursday, 10 AM to 7 PM BST.' },
+  { q: 'When will I hear back?', a: `I reply ${CONTACT.replyTime}. Working hours are ${CONTACT.hours}.` },
 ];
 const faqSchema = {
   '@context': 'https://schema.org',
@@ -29,7 +30,7 @@ const faqSchema = {
 
 <BaseLayout
   title="AI & Automation Services — SYSmoAI Pricing"
-  description="Automation and AI systems for Bangladeshi agencies and e-commerce. AI Profit Audit from 4,999 BDT, workflow build sprints, and advisory retainers."
+  description="Automation and AI systems for Bangladeshi agencies and e-commerce. AI Profit Audit at 4,999 BDT, workflow build sprints, and advisory retainers."
   ogTitle="SYSmoAI Services & Pricing — Automation for Bangladeshi Businesses"
 >
   <div class="container section">
@@ -43,7 +44,7 @@ const faqSchema = {
       <div class="service-card highlight">
         <div class="phase">Start Here</div>
         <h2>AI Profit Audit</h2>
-        <div class="price">4,999 BDT</div>
+        <div class="price">{PRICES.audit}</div>
         <div class="desc">3-day assessment of your current operations. Identifies 5-10 automation opportunities with clear ROI projections.</div>
         <ul>
           <li>Full workflow audit</li>
@@ -51,13 +52,13 @@ const faqSchema = {
           <li>ROI projection per opportunity</li>
           <li>30-minute findings presentation</li>
         </ul>
-        <a href="/contact/?topic=AI+Profit+Audit+%E2%80%94+4%2C999+BDT" class="cta">Book Now &rarr;</a>
+        <a href={contactFor(TOPICS.audit)} class="cta">Book Now &rarr;</a>
       </div>
 
       <div class="service-card">
         <div class="phase">Most Common</div>
         <h2>Workflow Build Sprint</h2>
-        <div class="price">24,999+ BDT</div>
+        <div class="price">{PRICES.sprint}</div>
         <div class="desc">7-14 day build. From scoping to deployment to team training. End-to-end automation delivery.</div>
         <ul>
           <li>Custom Make/Zapier/n8n flows</li>
@@ -66,13 +67,13 @@ const faqSchema = {
           <li>bKash / WhatsApp / email connectivity</li>
           <li>Documentation and handoff</li>
         </ul>
-        <a href="/contact/?topic=Workflow+Build+Sprint+%E2%80%94+24%2C999%2B+BDT" class="cta">Book Sprint &rarr;</a>
+        <a href={contactFor(TOPICS.sprint)} class="cta">Book Sprint &rarr;</a>
       </div>
 
       <div class="service-card">
         <div class="phase">Ongoing</div>
         <h2>Advisory Retainer</h2>
-        <div class="price">14,999 <span class="price-period">/mo</span></div>
+        <div class="price">{PRICES.retainer}</div>
         <div class="desc">Continuous optimization of your deployed automation stack. Error monitoring, updates, and growth.</div>
         <ul>
           <li>Error handling and monitoring</li>
@@ -80,46 +81,46 @@ const faqSchema = {
           <li>Performance optimization</li>
           <li>Priority support</li>
         </ul>
-        <a href="/contact/?topic=Advisory+Retainer+%E2%80%94+14%2C999%2Fmo" class="cta">Learn More &rarr;</a>
+        <a href={contactFor(TOPICS.retainer)} class="cta">Learn More &rarr;</a>
       </div>
 
       <div class="service-card">
         <div class="phase">On-Demand</div>
         <h2>Premium 1:1 Consultation</h2>
-        <div class="price">4,999 <span class="price-period">/hr</span></div>
-        <div class="desc">Direct access to Emon for technical or strategic roadblocks. Minimum 2 hours.</div>
+        <div class="price">{PRICES.consultation}</div>
+        <div class="desc">Direct access to Emon for technical or strategic roadblocks. {PRICES.consultationMinimum}.</div>
         <ul>
           <li>Architecture review</li>
           <li>Tool selection guidance</li>
           <li>Recorded session included</li>
         </ul>
-        <a href="/contact/?topic=1%3A1+Consultation+%E2%80%94+4%2C999%2Fhr" class="cta">Book Consultation &rarr;</a>
+        <a href={contactFor(TOPICS.consultation)} class="cta">Book Consultation &rarr;</a>
       </div>
 
       <div class="service-card">
         <div class="phase">Team</div>
         <h2>Enterprise Workshop</h2>
-        <div class="price">49,999+ BDT</div>
+        <div class="price">{PRICES.workshop}</div>
         <div class="desc">Half- or full-day training for your team on AI and No-Code tools. Hands-on, practical, immediately applicable.</div>
         <ul>
           <li>Custom curriculum for your use case</li>
           <li>Live build-along exercises</li>
           <li>Post-workshop reference materials</li>
         </ul>
-        <a href="/contact/?topic=Enterprise+Workshop+%E2%80%94+49%2C999%2B+BDT" class="cta">Inquire &rarr;</a>
+        <a href={contactFor(TOPICS.workshop)} class="cta">Inquire &rarr;</a>
       </div>
 
       <div class="service-card">
         <div class="phase">DIY</div>
-        <h2>Templates &amp; SOP Packs</h2>
-        <div class="price">Free / Paid</div>
-        <div class="desc">Productized Notion systems and automation templates for founders who build themselves.</div>
+        <h2>Notion CEO OS</h2>
+        <div class="price">Free</div>
+        <div class="desc">A Notion workspace for founders who build themselves.</div>
         <ul>
-          <li>Notion CEO OS — Free starter kit</li>
-          <li>Automation SOPs — Coming soon</li>
-          <li>Workflow templates — Coming soon</li>
+          <li>CRM and projects</li>
+          <li>SOPs and goals</li>
+          <li>All linked, all queryable</li>
         </ul>
-        <a href="/contact/?topic=Free+Notion+CEO+OS+kit" class="cta">Get Free Kit &rarr;</a>
+        <a href={contactFor(TOPICS.kit)} class="cta">Get Free Kit &rarr;</a>
       </div>
     </div>
 
@@ -152,7 +153,7 @@ const faqSchema = {
 
     <div style="text-align: center; margin-top: 3rem; padding: 2rem; background: var(--brand-stone-100); border-radius: 1rem;">
       <p style="font-size: 0.875rem; color: var(--brand-stone-600);">Not sure which engagement fits? Start with a free 15-minute discovery call.</p>
-      <a href="/contact/" class="btn-primary" style="margin-top: 1rem;">Book a Discovery Call</a>
+      <a href={contactFor(TOPICS.call)} class="btn-primary" style="margin-top: 1rem;">Book a Discovery Call</a>
     </div>
   </div>
 </BaseLayout>

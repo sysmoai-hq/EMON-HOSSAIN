@@ -1,0 +1,6 @@
+# These pages held only "coming soon" cards. The drafts are kept, unbuilt, in
+# src/pages/_drafts/. Temporary (302) so the addresses can return with real articles.
+/writing /philosophy/ 302
+/writing/ /philosophy/ 302
+/blog /philosophy/ 302
+/blog/* /philosophy/ 302
