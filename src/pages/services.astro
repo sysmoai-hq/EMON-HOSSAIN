@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { contactFor } from '../data/site';
 
 // Every line below restates something already published on this page, on
 // /contact/ or in /terms/. Keep them in step with those pages; add no new
@@ -152,7 +153,7 @@ const faqSchema = {
 
     <div style="text-align: center; margin-top: 3rem; padding: 2rem; background: var(--brand-stone-100); border-radius: 1rem;">
       <p style="font-size: 0.875rem; color: var(--brand-stone-600);">Not sure which engagement fits? Start with a free 15-minute discovery call.</p>
-      <a href="/contact/" class="btn-primary" style="margin-top: 1rem;">Book a Discovery Call</a>
+      <a href={contactFor('Free 15-minute discovery call')} class="btn-primary" style="margin-top: 1rem;">Book a Discovery Call</a>
     </div>
   </div>
 </BaseLayout>

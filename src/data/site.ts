@@ -42,6 +42,7 @@ export const CONTACT_TOPICS = [
   'Advisory Retainer — 14,999/mo',
   '1:1 Consultation — 4,999/hr',
   'Enterprise Workshop — 49,999+ BDT',
+  'Free 15-minute discovery call',
   'Speaking or workshop enquiry',
   'Free Notion CEO OS kit',
   'Something else',
