@@ -54,6 +54,10 @@ const UNPROVEN_CLAIMS = [
   { label: 'a client star rating (no source)', re: /client rating|\u2605{3,}|\b5\s*\u2605|\b(?:5|five)[\s-]*stars?\b|\b5\s*\/\s*5\b/i },
   { label: 'an "hours saved" figure (no baseline)', re: new RegExp(String.raw`${HOURS}[^.]{0,40}\bsav|\bsav\w*[^.]{0,40}${HOURS}`, 'i') },
   { label: 'the "67 gaps" figure (no source)', re: /\b67\b(?!\s*%)[^.]{0,30}\bgaps\b|\bgaps\b[^.]{0,12}\b67\b/i },
+  // Title, dates and tools follow the CV. Update both together.
+  { label: 'the old job title (use "AI Operations, Automation and SEO")', re: /AI Systems Architect/i },
+  { label: 'an old start year (SYSmoAI is 2026)', re: /2023\s*(?:—|–|-|&mdash;|&ndash;)\s*Present/i },
+  { label: 'a tool that is not on the CV (Make, n8n, Zapier)', re: /\bMake\.com\b|\bMake\/Zapier\b|\bn8n\b|\bZapier\b/i },
   { label: 'a registered-company claim (SYSmoAI is not incorporated)', re: /SYSmoAI,?\s?\(?(?:Private|Pvt)?\.?\)?\s?(?:Limited|Ltd)\b/i },
 ];
 const visibleText = (raw) =>
