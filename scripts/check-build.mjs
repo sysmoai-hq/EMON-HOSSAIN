@@ -30,6 +30,8 @@ const failures = [];
 const FOREIGN_CONTACT = [
   { label: 'AI Premium Shop WhatsApp number', re: /8801865385348|1865[-\s]?385348/ },
   { label: 'wa.me link', re: /wa\.me\//i },
+  // The bare domain shows "deployment paused"; only the www address opens the site.
+  { label: 'a link to bangladeshai.org without www (dead page)', re: /https?:\/\/bangladeshai\.org/i },
   // This site presents SYSmoAI. The shop is a separate brand and is not named here.
   { label: 'AI Premium Shop name or link', re: /aipremiumshop|AI\s+Premium\s+Shop/i },
 ];
