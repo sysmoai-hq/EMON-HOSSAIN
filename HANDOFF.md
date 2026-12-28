@@ -33,6 +33,9 @@ npm run dev       # localhost:4321
 
 `npm run build` **fails** if any of these regress. Do not bypass it with
 `build:nocheck`:
+- AI Premium Shop is named or linked, or "coming soon", "BST" or a second
+  reply-time promise comes back
+- an internal link has no page, or a `?topic=` link has no matching form option
 - a `wa.me` link or the number `8801865385348` appears anywhere in output
 - design-system selectors compile scoped instead of global
 - a page has zero or multiple `<h1>`, or no canonical
@@ -72,21 +75,25 @@ npm run dev       # localhost:4321
 
 ## Current state
 
-18 pages, all live and verified: `/`, about, services, contact, writing,
-resources, philosophy, speaking, newsletter, sysmoai, bangladeshai, blog (+3
-posts), privacy, terms, 404. Every page has one `<h1>`, a canonical, `og:image`,
+13 pages: `/`, about, services, contact, resources, philosophy, speaking,
+newsletter, sysmoai, bangladeshai, privacy, terms, 404. The unwritten writing
+and blog pages are kept in `src/pages/_drafts/` (Astro does not build folders
+that start with `_`) and their addresses redirect in `public/_redirects`. Every page has one `<h1>`, a canonical, `og:image`,
 `Person` JSON-LD, working mobile menu, and the brand lockup in nav and footer.
-Zero horizontal overflow at 375px. Contact form composes a mailto and accepts
-`?topic=` to pre-select the enquiry.
+Zero horizontal overflow at 375px. The contact form posts to `/api/enquiry`
+(`workers/enquiry/`, set up separately) and falls back to email app, Gmail or
+copy when delivery is not confirmed. `?topic=` pre-selects the enquiry.
 
 ## Known open items — do not silently invent answers
 
 - **GA4 is a placeholder.** `G-EMONHOSSAIN` is not a valid measurement ID
   (real ones are `G-` + 10 chars). Analytics have never fired. The loader is
   guarded so it stays inert. Ask Emon for the real ID.
-- **Three blog posts are stubs** — `ai-from-hype`, `founder-branding`,
-  `simple-systems` say "This post is being written" and carry `noindex`. Do not
-  write them for him; they are his opinions and client claims.
+- **Three blog posts are unwritten** — `ai-from-hype`, `founder-branding`,
+  `simple-systems` sit in `src/pages/_drafts/`. Do not write them for him; they
+  are his opinions and client claims. When one is real, move it back to
+  `src/pages/blog/`, restore `/writing/`, its nav link and its sitemap line,
+  and delete the matching `public/_redirects` lines.
 - **No phone/WhatsApp channel is published.** See point 3.
 
 ## How to work

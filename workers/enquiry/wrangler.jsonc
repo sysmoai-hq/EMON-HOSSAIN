@@ -1,0 +1,29 @@
+{
+  // Not deployed by CI. See workers/enquiry/README.md for the one-time setup.
+  "name": "emonhossain-enquiry",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [
+    { "pattern": "emonhossain.pro/api/enquiry", "zone_name": "emonhossain.pro" },
+    { "pattern": "www.emonhossain.pro/api/enquiry", "zone_name": "emonhossain.pro" }
+  ],
+  "vars": {
+    "MAIL_FROM": "website@forms.emonhossain.pro",
+    "MAIL_TO": "contact@emonhossain.pro",
+    "ALLOWED_ORIGINS": "https://emonhossain.pro,https://www.emonhossain.pro"
+  },
+  "send_email": [
+    {
+      "name": "EMAIL",
+      // The Worker can mail this one inbox and nobody else.
+      "destination_address": "contact@emonhossain.pro",
+      "allowed_sender_addresses": ["website@forms.emonhossain.pro"]
+    }
+  ],
+  "ratelimits": [
+    // Per visitor IP, per Cloudflare location.
+    { "name": "LIMITER", "namespace_id": "20261229", "simple": { "limit": 5, "period": 60 } }
+  ]
+}

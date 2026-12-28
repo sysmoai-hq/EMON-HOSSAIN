@@ -1,11 +1,11 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { CONTACT, CONTACT_TOPICS } from '../data/site';
+import { CONTACT, CONTACT_TOPICS, PRICES, TOPICS, contactFor } from '../data/site';
 ---
 
 <BaseLayout
   title="Contact Emon Hossain — Dhaka, Bangladesh"
-  description="Email contact@emonhossain.pro or use the contact form. Dhaka, Bangladesh. Sun-Thu 10 AM - 7 PM BST."
+  description={`Book a consultation or an AI Profit Audit. Use the contact form or email ${CONTACT.email}. Dhaka, Bangladesh.`}
   ogTitle="Contact Emon Hossain"
   pageType="ContactPage"
 >
@@ -13,41 +13,48 @@ import { CONTACT, CONTACT_TOPICS } from '../data/site';
     <div class="section-title">
       <div class="eyebrow">CONTACT</div>
       <h1>Let's talk.</h1>
-      <p>Email me directly or use the form below. I reply within a few hours during business days.</p>
+      <p>Use the form below or email me directly. I reply {CONTACT.replyTime}.</p>
     </div>
 
     <div class="contact-grid contact-grid-2">
-      <a href={`mailto:${CONTACT.email}`} class="contact-card">
-        <div class="label" style="color: var(--brand-indigo);">Email</div>
-        <div class="value">{CONTACT.email}</div>
-        <div class="hint">Replies within 24h</div>
+      <a href={`${contactFor(TOPICS.audit)}#contact-form`} class="contact-card">
+        <div class="label" style="color: var(--brand-ink);">AI Profit Audit</div>
+        <div class="value">{PRICES.audit}</div>
+        <div class="hint">3 days</div>
       </a>
-      <a href="#contact-form" class="contact-card">
-        <div class="label" style="color: var(--brand-ink);">Book Audit</div>
-        <div class="value">AI Profit Audit</div>
-        <div class="hint">4,999 BDT &middot; 3 days</div>
+      <a href={`${contactFor(TOPICS.consultation)}#contact-form`} class="contact-card">
+        <div class="label" style="color: var(--brand-ink);">1:1 Consultation</div>
+        <div class="value">{PRICES.consultation}</div>
+        <div class="hint">{PRICES.consultationMinimum}</div>
       </a>
     </div>
 
     <!--
-      No backend: this composes a structured email and hands off to the
-      visitor's mail client. No third-party form service, no API key, and
-      nothing to spam. Previously it opened WhatsApp, using a number that
-      belonged to a different business.
+      The script posts to /api/enquiry (workers/enquiry), which emails the
+      message to the site's inbox. "Message sent" appears only after that
+      service confirms. On any other outcome the visitor's words stay in the
+      form and the same message is offered by email app, Gmail or copy.
+      The action below is only for visitors without JavaScript.
     -->
-    <form class="contact-form" id="contact-form" novalidate>
+    <form class="contact-form" id="contact-form" action={`mailto:${CONTACT.email}`} method="post" enctype="text/plain">
       <h2 class="form-heading">Send a message</h2>
-      <p class="form-note">This opens your email app with the details filled in, addressed to {CONTACT.email}.</p>
+      <p class="form-note">Your message goes straight to my inbox. I reply {CONTACT.replyTime}.</p>
 
       <div class="field">
         <label for="cf-name">Your name</label>
-        <input id="cf-name" name="name" type="text" autocomplete="name" required />
-        <span class="err" data-for="cf-name" hidden>Please enter your name.</span>
+        <input id="cf-name" name="name" type="text" autocomplete="name" maxlength="100" required aria-describedby="cf-name-err" />
+        <span class="err" id="cf-name-err" data-for="cf-name" hidden>Please enter your name.</span>
+      </div>
+
+      <div class="field">
+        <label for="cf-email">Your email</label>
+        <input id="cf-email" name="email" type="email" autocomplete="email" inputmode="email" maxlength="254" required aria-describedby="cf-email-err" />
+        <span class="err" id="cf-email-err" data-for="cf-email" hidden>Please enter an email address I can reply to.</span>
       </div>
 
       <div class="field">
         <label for="cf-business">Business <span class="opt">(optional)</span></label>
-        <input id="cf-business" name="business" type="text" autocomplete="organization" />
+        <input id="cf-business" name="business" type="text" autocomplete="organization" maxlength="120" />
       </div>
 
       <div class="field">
@@ -59,30 +66,41 @@ import { CONTACT, CONTACT_TOPICS } from '../data/site';
 
       <div class="field">
         <label for="cf-message">Message</label>
-        <textarea id="cf-message" name="message" rows="4" maxlength="1500" required></textarea>
-        <span class="err" data-for="cf-message" hidden>Please add a short message.</span>
+        <textarea id="cf-message" name="message" rows="4" maxlength="1500" required aria-describedby="cf-message-err"></textarea>
+        <span class="err" id="cf-message-err" data-for="cf-message" hidden>Please add a short message.</span>
       </div>
 
-      <button type="submit" class="btn-primary form-submit">Send message &rarr;</button>
+      <!-- Spam trap: hidden from people and from assistive technology. -->
+      <div class="trap" aria-hidden="true">
+        <label for="cf-website">Leave this empty</label>
+        <input id="cf-website" name="website" type="text" tabindex="-1" autocomplete="off" />
+      </div>
 
-      <!--
-        A mailto: link does nothing on a device with no mail app set up (most
-        webmail users), and the page cannot detect that. So after every submit
-        the same message is offered two more ways. Nothing is sent from here.
-      -->
-      <div class="form-fallback" id="cf-fallback" tabindex="-1" hidden>
-        <p><strong>Email app did not open?</strong> Your message is ready. Send it one of these ways:</p>
+      <button type="submit" class="btn-primary form-submit" id="cf-submit">Send message &rarr;</button>
+
+      <div class="form-result form-sent" id="cf-sent" tabindex="-1" role="status" hidden>
+        <p><strong>Message sent.</strong> Thank you. I reply {CONTACT.replyTime}.</p>
+      </div>
+
+      <div class="form-result form-fallback" id="cf-fallback" tabindex="-1" hidden>
+        <p><strong id="cf-fallback-title">Your message was not sent.</strong> Nothing you typed is lost. Send it one of these ways:</p>
         <div class="fallback-actions">
+          <a id="cf-mailto" class="btn-outline" href={`mailto:${CONTACT.email}`}>Open email app</a>
           <a id="cf-gmail" class="btn-outline" href="#" target="_blank" rel="noopener noreferrer">Open in Gmail</a>
           <button type="button" id="cf-copy" class="btn-outline">Copy message</button>
         </div>
-        <p class="fallback-note" id="cf-copy-note">Or copy it and email it to <a href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a>.</p>
+        <p class="fallback-note" id="cf-copy-note" role="status"></p>
       </div>
+
+      <p class="form-direct">
+        Prefer to write directly? Email <a href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a> or message me on
+        <a href={CONTACT.linkedin} rel="me noopener" target="_blank">LinkedIn</a>.
+      </p>
     </form>
 
-    <div style="text-align: center; margin-top: 3rem; color: var(--brand-stone-400); font-size: 0.75rem;">
-      Dhaka, Bangladesh<br />
-      Sun-Thu 10 AM - 7 PM BST
+    <div style="text-align: center; margin-top: 3rem; color: var(--brand-stone-500); font-size: 0.75rem;">
+      {CONTACT.location}<br />
+      {CONTACT.hours}
     </div>
 
     <style>
@@ -111,101 +129,133 @@ import { CONTACT, CONTACT_TOPICS } from '../data/site';
       }
       .err { color: #d4183d; font-size: 0.75rem; }
       .form-submit { align-self: flex-start; border: none; cursor: pointer; }
-      .form-fallback {
-        border-top: 1px solid var(--brand-stone-200); padding-top: 1.25rem;
-        font-size: 0.875rem; color: var(--brand-stone-600);
-      }
-      .form-fallback[hidden] { display: none; }
-      .form-fallback:focus { outline: none; }
+      .form-submit[disabled] { opacity: 0.6; cursor: progress; }
+      .trap { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+      .form-result { border-radius: 0.75rem; padding: 1rem 1.25rem; font-size: 0.875rem; color: var(--brand-stone-700); }
+      .form-result[hidden] { display: none; }
+      .form-result:focus { outline: none; }
+      .form-sent { background: #ecfdf5; border: 1px solid #a7f3d0; }
+      .form-fallback { background: #fffbeb; border: 1px solid #fde68a; }
+      .form-direct { font-size: 0.8125rem; color: var(--brand-stone-500); }
+      .form-direct a { color: var(--brand-indigo); text-decoration: underline; text-underline-offset: 2px; }
       .fallback-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 0.75rem; }
       .fallback-actions .btn-outline { cursor: pointer; font-family: inherit; font-size: 0.875rem; background: white; }
       .fallback-actions .btn-outline:hover { background: var(--brand-stone-100); }
-      .fallback-note { margin-top: 0.75rem; font-size: 0.8125rem; color: var(--brand-stone-500); }
-      .fallback-note a { color: var(--brand-indigo); }
+      .fallback-note { margin-top: 0.75rem; font-size: 0.8125rem; color: var(--brand-stone-600); }
     </style>
 
     <script is:inline define:vars={{ CONTACT_EMAIL: CONTACT.email }}>
       (function () {
         var form = document.getElementById('contact-form');
         if (!form) return;
+        var $ = function (id) { return document.getElementById(id); };
+        // Our own messages replace the browser's bubbles once the script runs.
+        form.noValidate = true;
+        var openedAt = Date.now();
+        var ready = '';
 
         // A CTA elsewhere can deep-link with ?topic=... so the enquiry it came
-        // from is already selected when the form loads.
+        // from is already selected. Links made before a price changed still
+        // match on the service name, the part before the dash.
+        var service = function (t) { return t.split(' — ')[0].trim(); };
         var wanted = new URLSearchParams(location.search).get('topic');
         if (wanted) {
-          var sel = document.getElementById('cf-topic');
-          for (var i = 0; i < sel.options.length; i++) {
-            if (sel.options[i].text === wanted) { sel.selectedIndex = i; break; }
-          }
+          var options = Array.prototype.slice.call($('cf-topic').options);
+          var match = options.filter(function (o) { return o.text === wanted; })[0] ||
+            options.filter(function (o) { return service(o.text) === service(wanted); })[0];
+          if (match) match.selected = true;
         }
 
+        function valid(el) {
+          return !!el.value.trim() && (el.type !== 'email' || el.validity.valid);
+        }
         function showError(el, show) {
           el.setAttribute('aria-invalid', show ? 'true' : 'false');
-          var msg = form.querySelector('.err[data-for="' + el.id + '"]');
-          if (msg) msg.hidden = !show;
+          form.querySelector('.err[data-for="' + el.id + '"]').hidden = !show;
+        }
+        var required = ['cf-name', 'cf-email', 'cf-message'].map($);
+        required.forEach(function (el) {
+          el.addEventListener('input', function () { if (valid(el)) showError(el, false); });
+        });
+
+        function reveal(panel) {
+          panel.hidden = false;
+          // Move focus so screen readers announce the outcome.
+          panel.focus({ preventScroll: true });
+          panel.scrollIntoView({ block: 'nearest' });
         }
 
-        // Clear the error as soon as the field is usable again.
-        ['cf-name', 'cf-message'].forEach(function (id) {
-          var el = document.getElementById(id);
-          el.addEventListener('input', function () {
-            if (el.value.trim()) showError(el, false);
-          });
-        });
+        /** The same message, ready to send without us. */
+        function offerFallback(d, title) {
+          var subject = d.topic + ' - enquiry from ' + d.name;
+          var body = ['Name: ' + d.name, 'Email: ' + d.email]
+            .concat(d.business ? ['Business: ' + d.business] : [])
+            .concat(['Interested in: ' + d.topic, '', d.message]).join('\n');
+          ready = 'To: ' + CONTACT_EMAIL + '\nSubject: ' + subject + '\n\n' + body;
+          var q = encodeURIComponent;
+          $('cf-mailto').href = 'mailto:' + CONTACT_EMAIL + '?subject=' + q(subject) + '&body=' + q(body.replace(/\n/g, '\r\n'));
+          $('cf-gmail').href = 'https://mail.google.com/mail/?view=cm&fs=1&to=' + q(CONTACT_EMAIL) + '&su=' + q(subject) + '&body=' + q(body);
+          $('cf-copy-note').textContent = '';
+          $('cf-fallback-title').textContent = title;
+          reveal($('cf-fallback'));
+        }
 
         form.addEventListener('submit', function (e) {
           e.preventDefault();
-          var name = document.getElementById('cf-name');
-          var message = document.getElementById('cf-message');
+          var button = $('cf-submit');
+          if (button.disabled) return;
+          $('cf-sent').hidden = true;
+          $('cf-fallback').hidden = true;
 
-          var bad = null;
-          [message, name].forEach(function (el) {
-            var empty = !el.value.trim();
-            showError(el, empty);
-            if (empty) bad = el;
-          });
-          if (bad) { bad.focus(); return; }
+          var bad = required.filter(function (el) { var no = !valid(el); showError(el, no); return no; });
+          if (bad.length) { bad[0].focus(); return; }
 
-          var business = document.getElementById('cf-business').value.trim();
-          var topic = document.getElementById('cf-topic').value;
+          var d = {
+            name: $('cf-name').value.trim(),
+            email: $('cf-email').value.trim(),
+            business: $('cf-business').value.trim(),
+            topic: $('cf-topic').value,
+            message: $('cf-message').value.trim(),
+            website: $('cf-website').value,
+            elapsedMs: Date.now() - openedAt,
+          };
+          var label = button.textContent;
+          button.disabled = true;
+          button.textContent = 'Sending...';
 
-          var lines = ['Name: ' + name.value.trim()];
-          if (business) lines.push('Business: ' + business);
-          lines.push('Interested in: ' + topic, '', message.value.trim(), '', '— Sent from emonhossain.pro');
-
-          var subject = topic + ' — enquiry from emonhossain.pro';
-          var body = lines.join('\n');
-
-          // Prepare the fallback before handing off, so it is on screen if
-          // the mail app never opens.
-          lastMessage = 'To: ' + CONTACT_EMAIL + '\nSubject: ' + subject + '\n\n' + body;
-          document.getElementById('cf-gmail').href =
-            'https://mail.google.com/mail/?view=cm&fs=1' +
-            '&to=' + encodeURIComponent(CONTACT_EMAIL) +
-            '&su=' + encodeURIComponent(subject) +
-            '&body=' + encodeURIComponent(body);
-          copyNote.textContent = 'Or copy it and email it to ' + CONTACT_EMAIL + '.';
-          var panel = document.getElementById('cf-fallback');
-          panel.hidden = false;
-          // Move focus so screen readers announce the panel; no scroll jump.
-          panel.focus({ preventScroll: true });
-
-          window.location.href =
-            'mailto:' + CONTACT_EMAIL +
-            '?subject=' + encodeURIComponent(subject) +
-            '&body=' + encodeURIComponent(body);
+          var abort = new AbortController();
+          var timedOut = false;
+          var timer = setTimeout(function () { timedOut = true; abort.abort(); }, 15000);
+          fetch('/api/enquiry', {
+            method: 'POST',
+            headers: { 'content-type': 'application/json' },
+            body: JSON.stringify(d),
+            signal: abort.signal,
+          })
+            .then(function (res) { return res.json().then(function (b) { return res.ok && b.ok === true; }); })
+            .catch(function () { return false; })
+            .then(function (sent) {
+              clearTimeout(timer);
+              button.disabled = false;
+              button.textContent = label;
+              if (sent) {
+                form.reset();
+                reveal($('cf-sent'));
+              } else {
+                offerFallback(d, timedOut ? 'I could not confirm that your message was sent.' : 'Your message was not sent.');
+              }
+            });
         });
 
-        var lastMessage = '';
-        var copyNote = document.getElementById('cf-copy-note');
-        document.getElementById('cf-copy').addEventListener('click', function () {
+        $('cf-copy').addEventListener('click', function () {
+          var note = $('cf-copy-note');
           function done(ok) {
-            copyNote.textContent = ok
+            note.textContent = ok
               ? 'Copied. Paste it into an email to ' + CONTACT_EMAIL + '.'
               : 'Could not copy automatically. Please email ' + CONTACT_EMAIL + ' directly.';
           }
           if (navigator.clipboard && navigator.clipboard.writeText) {
-            navigator.clipboard.writeText(lastMessage).then(function () { done(true); }, function () { done(false); });
+            navigator.clipboard.writeText(ready).then(function () { done(true); }, function () { done(false); });
           } else {
             done(false);
           }

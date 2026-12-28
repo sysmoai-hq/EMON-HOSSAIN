@@ -30,6 +30,16 @@ const failures = [];
 const FOREIGN_CONTACT = [
   { label: 'AI Premium Shop WhatsApp number', re: /8801865385348|1865[-\s]?385348/ },
   { label: 'wa.me link', re: /wa\.me\//i },
+  // This site presents SYSmoAI. The shop is a separate brand and is not named here.
+  { label: 'AI Premium Shop name or link', re: /aipremiumshop|AI\s+Premium\s+Shop/i },
+];
+
+// 1c. Copy that costs enquiries: empty promises of content, a second reply-time
+//     promise, and "BST", which reads as British Summer Time abroad.
+const STALE_COPY = [
+  { label: '"coming soon" or an unwritten post', re: /coming soon|being written/i },
+  { label: 'a second reply-time promise (use CONTACT.replyTime)', re: /within a few hours|within 24h\b/i },
+  { label: 'the "BST" time zone (use CONTACT.hours)', re: /\bBST\b/ },
 ];
 
 // 1b. Claims that must not appear: ones removed for lack of proof, and ones
@@ -61,6 +71,9 @@ for (const f of all.filter((x) => /\.(html|js|css|xml|txt|json)$/.test(x))) {
     for (const c of UNPROVEN_CLAIMS) {
       // Raw text too, so claims in meta descriptions and alt/title attributes are caught.
       if (c.re.test(visible) || c.re.test(text)) failures.push(`${relative(DIST, f)}: states ${c.label}`);
+    }
+    for (const c of STALE_COPY) {
+      if (c.re.test(visible) || c.re.test(text)) failures.push(`${relative(DIST, f)}: contains ${c.label}`);
     }
   }
 }
@@ -112,7 +125,27 @@ for (const f of pages) {
     if (target.startsWith('//') || target.endsWith('/') || /\.[a-z0-9]+$/i.test(target)) continue;
     slashless.add(target);
   }
+  // 5b. ...and must lead to a page that was built.
+  for (const m of html.matchAll(/href="(\/[^"#?]*\/)(?:[?#][^"]*)?"/g)) {
+    if (!m[1].startsWith('//') && !existsSync(join(DIST, m[1], 'index.html'))) failures.push(`${rel}: link to "${m[1]}" has no built page`);
+  }
   for (const target of slashless) failures.push(`${rel}: internal link "${target}" has no trailing slash (308 redirect)`);
+}
+
+// 5c. Every ?topic= link must match an option in the contact form, or the form
+//     opens on the wrong service.
+const contactPath = join(DIST, 'contact', 'index.html');
+if (existsSync(contactPath)) {
+  const decode = (t) => t.replace(/&#38;|&amp;/g, '&').trim();
+  const options = new Set([...readFileSync(contactPath, 'utf8').matchAll(/<option[^>]*>([^<]*)<\/option>/g)].map((m) => decode(m[1])));
+  for (const f of pages) {
+    for (const m of readFileSync(f, 'utf8').matchAll(/href="\/contact\/\?topic=([^"#&]*)/g)) {
+      const topic = decodeURIComponent(m[1].replace(/\+/g, ' '));
+      if (!options.has(topic)) failures.push(`${relative(DIST, f)}: topic link "${topic}" is not an option in the contact form`);
+    }
+  }
+} else {
+  failures.push('contact/index.html: missing');
 }
 
 // 6. The sitemap must not list a page that tells search engines not to index it.

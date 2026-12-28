@@ -49,3 +49,5 @@ out/
 .env.local
 .env.production.local
 .vercel
+
+.wrangler/
