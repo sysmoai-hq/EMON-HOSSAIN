@@ -1,6 +1,6 @@
 # Emon Hossain — emonhossain.pro
 
-Personal brand and professional portfolio website for Emon Hossain, AI Systems Architect & No-Code Automation Strategist.
+Personal brand and professional portfolio website for Emon Hossain, AI Operations, Automation and SEO, Founder of SYSmoAI.
 
 **Live:** https://emonhossain.pro
 
