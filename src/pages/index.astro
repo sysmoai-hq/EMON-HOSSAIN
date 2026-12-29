@@ -1,56 +1,50 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { CONTACT, PRICES, TOPICS, contactFor } from '../data/site';
 ---
 
 <BaseLayout
-  title="Emon Hossain — AI Systems Architect, Dhaka"
-  description="AI automation and no-code systems for Bangladeshi businesses. Founder of SYSmoAI and AI Premium Shop. Book a 3-day AI Profit Audit — 4,999 BDT."
-  ogTitle="Emon Hossain — AI Systems Architect, Built for Bangladesh"
+  title="Emon Hossain — AI Operations and Automation, Dhaka"
+  description="AI automation and no-code systems for Bangladeshi businesses. Founder of SYSmoAI and BangladeshAI. Book a 3-day AI Profit Audit — 4,999 BDT."
+  ogTitle="Emon Hossain — AI Operations and Automation, Built for Bangladesh"
 >
   <!-- HERO -->
   <section class="container hero">
     <div class="eyebrow">EMONHOSSAIN.PRO</div>
-    <h1>AI systems strategist.<br /><span class="gradient-text">Built for Bangladesh.</span></h1>
-    <p>I build deterministic systems and probabilistic AI for Bangladeshi businesses. No theatre, no hype — just leverage you can measure.</p>
+    <h1>AI operations and automation.<br /><span class="gradient-text">Built for Bangladesh.</span></h1>
+    <p>I plan, direct and run AI workflows for Bangladeshi businesses, with a person approving what goes live. No theatre, no hype.</p>
     <div class="hero-cta">
-      <a href="/contact/?topic=AI+Profit+Audit+%E2%80%94+4%2C999+BDT" class="btn-primary">Book AI Profit Audit &mdash; 4,999 BDT</a>
-      <a href="https://bangladeshai.org" class="btn-outline">Get the Bangladesh AI Readiness Report</a>
+      <a href={contactFor(TOPICS.audit)} class="btn-primary">Book AI Profit Audit &mdash; {PRICES.audit}</a>
+      <a href="https://www.bangladeshai.org/research/ai-readiness/" class="btn-outline">Read the AI Readiness working draft</a>
     </div>
   </section>
 
   <!-- ENTITIES -->
   <section class="section container">
     <div class="section-title">
-      <div class="eyebrow">THE FOUR SYSTEMS</div>
-      <h2>One operator. Four systems of work.</h2>
+      <div class="eyebrow">THE THREE SYSTEMS</div>
+      <h2>One operator. Three systems of work.</h2>
     </div>
-    <div class="grid-4">
+    <div class="grid-3">
       <a href="/about/" class="entity-card">
         <div class="icon brand-gradient">E</div>
         <div class="role">THE PRACTITIONER</div>
         <h3>Emon</h3>
-        <p>Strategist and builder. Replacing manual labor with deterministic systems and probabilistic models.</p>
+        <p>AI operations, automation and SEO. I write the requirements, direct AI agents and review what they produce.</p>
         <div class="arrow">Learn more &rarr;</div>
       </a>
       <a href="https://sysmoai.com" class="entity-card">
         <div class="icon" style="background: linear-gradient(135deg, #3B82F6, #1D4ED8);">S</div>
         <div class="role">THE CONSULTING ARM</div>
         <h3>SYSmoAI</h3>
-        <p>WhatsApp automations, bKash-integrated workflows, and Notion OS shipped for Bangladeshi SMBs.</p>
+        <p>Workflow assessments, build sprints, AI agent set-up and team training for Bangladeshi businesses.</p>
         <div class="arrow">Learn more &rarr;</div>
       </a>
-      <a href="https://aipremiumshop.com" class="entity-card">
-        <div class="icon" style="background: linear-gradient(135deg, #F59E0B, #EA580C);">A</div>
-        <div class="role">THE COMMERCE ARM</div>
-        <h3>AI Premium Shop</h3>
-        <p>Bangladesh's AI subscription marketplace. 100+ premium tools, delivery and payment details confirmed at checkout.</p>
-        <div class="arrow">Learn more &rarr;</div>
-      </a>
-      <a href="https://bangladeshai.org" class="entity-card">
+      <a href="https://www.bangladeshai.org/" class="entity-card">
         <div class="icon" style="background: linear-gradient(135deg, #10B981, #047857);">B</div>
         <div class="role">THE RESEARCH MISSION</div>
         <h3>BangladeshAI</h3>
-        <p>Mapping national AI readiness gaps with rigorous evidence — not opinions.</p>
+        <p>Mapping where Bangladesh stands on AI readiness, in public.</p>
         <div class="arrow">Learn more &rarr;</div>
       </a>
     </div>
@@ -62,7 +56,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
       <div class="section-title">
         <div class="eyebrow" style="color: var(--brand-stone-400);">THE DATA</div>
         <h2 style="color: white;">The State of AI in Bangladesh</h2>
-        <p style="color: var(--brand-stone-400);">Hard numbers from the BangladeshAI 2024 Readiness Report. No speculation, no theatre — just data.</p>
+        <p style="color: var(--brand-stone-400);">Score and rank: Oxford Insights, Government AI Readiness Index 2024. Domains and requirements: BangladeshAI's own working draft.</p>
       </div>
       <div class="data-grid" style="--data-cols: 4;">
         <div class="data-item"><div class="num" style="color: var(--brand-sky);">15</div><div class="label">Domains Analyzed</div></div>
@@ -71,7 +65,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
         <div class="data-item"><div class="num" style="color: white;">80/188</div><div class="label">Country Rank</div></div>
       </div>
       <div style="text-align: center; margin-top: 2.5rem;">
-        <a href="https://bangladeshai.org" class="btn-outline" style="border-color: rgba(255,255,255,0.2); color: white;">Read the full report &rarr;</a>
+        <a href="https://www.bangladeshai.org/research/ai-readiness/" class="btn-outline" style="border-color: rgba(255,255,255,0.2); color: white;">Read the working draft &rarr;</a>
       </div>
     </div>
   </section>
@@ -81,13 +75,13 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     <div class="section-title">
       <div class="eyebrow">ENGAGEMENTS</div>
       <h2>SYSmoAI Services</h2>
-      <p>Systems engineering for Bangladeshi agencies and e-commerce. Saving hours, increasing leverage.</p>
+      <p>AI workflow services for Bangladeshi agencies and e-commerce.</p>
     </div>
     <div class="grid-3">
       <div class="service-card">
         <div class="phase">Phase 1</div>
         <h3>AI Profit Audit</h3>
-        <div class="price">4,999 BDT</div>
+        <div class="price">{PRICES.audit}</div>
         <div class="desc">3 days. 5-10 automation opportunities identified with ROI projection.</div>
         <ul>
           <li>Workflow analysis</li>
@@ -95,25 +89,25 @@ import BaseLayout from '../layouts/BaseLayout.astro';
           <li>ROI projection per opportunity</li>
           <li>30-minute findings call</li>
         </ul>
-        <a href="/contact/?topic=AI+Profit+Audit+%E2%80%94+4%2C999+BDT" class="cta">Learn More &rarr;</a>
+        <a href={contactFor(TOPICS.audit)} class="cta">Learn More &rarr;</a>
       </div>
       <div class="service-card highlight">
         <div class="phase">Phase 2 — Most Common</div>
         <h3>Workflow Build Sprint</h3>
-        <div class="price">24,999+ BDT</div>
+        <div class="price">{PRICES.sprint}</div>
         <div class="desc">7-14 days. Full build, testing, and team handoff.</div>
         <ul>
-          <li>Custom Make/Zapier flows</li>
+          <li>Custom automation flows</li>
           <li>Notion OS architecture</li>
           <li>AI model integration</li>
           <li>bKash/WhatsApp connectivity</li>
         </ul>
-        <a href="/contact/?topic=Workflow+Build+Sprint+%E2%80%94+24%2C999%2B+BDT" class="cta">Book Sprint &rarr;</a>
+        <a href={contactFor(TOPICS.sprint)} class="cta">Book Sprint &rarr;</a>
       </div>
       <div class="service-card">
         <div class="phase">Phase 3</div>
         <h3>Advisory Retainer</h3>
-        <div class="price">14,999 <span class="price-period">/mo</span></div>
+        <div class="price">{PRICES.retainer}</div>
         <div class="desc">Ongoing optimization and maintenance of deployed systems.</div>
         <ul>
           <li>Error handling</li>
@@ -121,43 +115,43 @@ import BaseLayout from '../layouts/BaseLayout.astro';
           <li>Performance optimization</li>
           <li>Priority support</li>
         </ul>
-        <a href="/contact/?topic=Advisory+Retainer+%E2%80%94+14%2C999%2Fmo" class="cta">Learn More &rarr;</a>
+        <a href={contactFor(TOPICS.retainer)} class="cta">Learn More &rarr;</a>
       </div>
       <div class="service-card">
         <div class="phase">On-Demand</div>
         <h3>Premium 1:1 Consultation</h3>
-        <div class="price">4,999 <span class="price-period">/hr</span></div>
-        <div class="desc">Direct access for technical or strategic roadblocks. Min 2 hours.</div>
+        <div class="price">{PRICES.consultation}</div>
+        <div class="desc">Direct access for technical or strategic roadblocks. {PRICES.consultationMinimum}.</div>
         <ul>
           <li>Architecture review</li>
           <li>Tool selection</li>
           <li>Recorded session</li>
         </ul>
-        <a href="/contact/?topic=1%3A1+Consultation+%E2%80%94+4%2C999%2Fhr" class="cta">Book Consultation &rarr;</a>
+        <a href={contactFor(TOPICS.consultation)} class="cta">Book Consultation &rarr;</a>
       </div>
       <div class="service-card">
         <div class="phase">Team</div>
         <h3>Enterprise Workshop</h3>
-        <div class="price">49,999+ BDT</div>
+        <div class="price">{PRICES.workshop}</div>
         <div class="desc">Half- or full-day training for your team on AI and No-Code tools.</div>
         <ul>
           <li>Custom curriculum</li>
           <li>Live build-along exercises</li>
           <li>Post-workshop resources</li>
         </ul>
-        <a href="/contact/?topic=Enterprise+Workshop+%E2%80%94+49%2C999%2B+BDT" class="cta">Inquire &rarr;</a>
+        <a href={contactFor(TOPICS.workshop)} class="cta">Inquire &rarr;</a>
       </div>
       <div class="service-card">
         <div class="phase">DIY</div>
-        <h3>Templates &amp; SOP Packs</h3>
-        <div class="price">Free / Paid</div>
-        <div class="desc">Productized Notion systems and automation templates for founders who build themselves.</div>
+        <h3>Notion CEO OS</h3>
+        <div class="price">Free</div>
+        <div class="desc">A Notion workspace for founders who build themselves.</div>
         <ul>
-          <li>Notion CEO OS — Free kit</li>
-          <li>Automation SOPs — Coming soon</li>
-          <li>Workflow templates — Coming soon</li>
+          <li>CRM and projects</li>
+          <li>SOPs and goals</li>
+          <li>All linked, all queryable</li>
         </ul>
-        <a href="/contact/?topic=Free+Notion+CEO+OS+kit" class="cta">Get Free Kit &rarr;</a>
+        <a href={contactFor(TOPICS.kit)} class="cta">Get Free Kit &rarr;</a>
       </div>
     </div>
   </section>
@@ -167,14 +161,14 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     <div class="container">
       <div class="section-title">
         <div class="eyebrow">EVIDENCE</div>
-        <h2>Real systems. Real results.</h2>
+        <h2>Published work.</h2>
       </div>
       <div class="grid-2">
         <div class="proof-card">
-          <h3>National AI Readiness Report</h3>
-          <p>Comprehensive audit of Bangladesh's AI capability across 15 domains.</p>
+          <h3>National AI Readiness Assessment</h3>
+          <p>Working draft: 92 requirements mapped across 15 domains.</p>
           <div class="meta">
-            <span style="color: var(--brand-indigo); font-weight: 600; font-size: 0.875rem;">15 domains analyzed &rarr;</span>
+            <span style="color: var(--brand-indigo); font-weight: 600; font-size: 0.875rem;">15 domains &middot; Working draft</span>
           </div>
         </div>
         <div class="proof-card">
@@ -186,7 +180,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
         </div>
       </div>
       <div style="text-align: center; margin-top: 2rem;">
-        <a href="/contact/?topic=AI+Profit+Audit+%E2%80%94+4%2C999+BDT" class="btn-primary">Book AI Profit Audit &mdash; 4,999 BDT</a>
+        <a href={contactFor(TOPICS.audit)} class="btn-primary">Book AI Profit Audit &mdash; {PRICES.audit}</a>
       </div>
     </div>
   </section>
@@ -196,25 +190,25 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     <div class="section-title" style="margin-bottom: 0;">
       <div class="eyebrow">CONTACT</div>
       <h2>Let's talk.</h2>
-      <p>Email me directly or use the contact form. I reply within a few hours during business days.</p>
+      <p>Email me directly or use the contact form. I reply {CONTACT.replyTime}.</p>
     </div>
     <div class="contact-grid contact-grid-2">
-      <a href="mailto:contact@emonhossain.pro" class="contact-card">
+      <a href={`mailto:${CONTACT.email}`} class="contact-card">
         <div class="label" style="color: var(--brand-indigo);">Email</div>
-        <div class="value">contact@emonhossain.pro</div>
-        <div class="hint">Replies within 24h</div>
+        <div class="value">{CONTACT.email}</div>
+        <div class="hint">Send from your own email</div>
       </a>
-      <a href="/contact/?topic=AI+Profit+Audit+%E2%80%94+4%2C999+BDT" class="contact-card">
+      <a href={contactFor(TOPICS.audit)} class="contact-card">
         <div class="label" style="color: var(--brand-ink);">Book Audit</div>
         <div class="value">AI Profit Audit</div>
-        <div class="hint">4,999 BDT &middot; 3 days</div>
+        <div class="hint">{PRICES.audit} &middot; 3 days</div>
       </a>
     </div>
     <div style="text-align: center; margin-top: 2rem;">
       <a href="/contact/" class="btn-outline">Open the contact form &rarr;</a>
     </div>
     <div style="text-align: center; margin-top: 1.5rem; color: var(--brand-stone-400); font-size: 0.75rem;">
-      Dhaka, Bangladesh &middot; Sun-Thu 10 AM - 7 PM BST
+      Dhaka, Bangladesh &middot; {CONTACT.hours}
     </div>
   </section>
 </BaseLayout>

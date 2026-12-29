@@ -2,12 +2,13 @@
   "name": "emonhossain-pro",
   "type": "module",
   "version": "2.0.0",
-  "description": "Emon Hossain — AI Systems Architect & No-Code Automation Strategist",
+  "description": "Emon Hossain — AI Operations, Automation and SEO",
   "scripts": {
     "dev": "astro dev",
     "build": "astro build && node scripts/check-build.mjs",
     "build:nocheck": "astro build",
     "check": "node scripts/check-build.mjs",
+    "test": "node --test \"workers/enquiry/test/*.test.mjs\"",
     "preview": "astro preview"
   },
   "dependencies": {

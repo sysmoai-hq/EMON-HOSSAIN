@@ -30,6 +30,18 @@ const failures = [];
 const FOREIGN_CONTACT = [
   { label: 'AI Premium Shop WhatsApp number', re: /8801865385348|1865[-\s]?385348/ },
   { label: 'wa.me link', re: /wa\.me\//i },
+  // The bare domain shows "deployment paused"; only the www address opens the site.
+  { label: 'a link to bangladeshai.org without www (dead page)', re: /https?:\/\/bangladeshai\.org/i },
+  // This site presents SYSmoAI. The shop is a separate brand and is not named here.
+  { label: 'AI Premium Shop name or link', re: /aipremiumshop|AI\s+Premium\s+Shop/i },
+];
+
+// 1c. Copy that costs enquiries: empty promises of content, a second reply-time
+//     promise, and "BST", which reads as British Summer Time abroad.
+const STALE_COPY = [
+  { label: '"coming soon" or an unwritten post', re: /coming soon|being written/i },
+  { label: 'a second reply-time promise (use CONTACT.replyTime)', re: /within a few hours|within 24h\b/i },
+  { label: 'the "BST" time zone (use CONTACT.hours)', re: /\bBST\b/ },
 ];
 
 // 1b. Claims that must not appear: ones removed for lack of proof, and ones
@@ -42,6 +54,10 @@ const UNPROVEN_CLAIMS = [
   { label: 'a client star rating (no source)', re: /client rating|\u2605{3,}|\b5\s*\u2605|\b(?:5|five)[\s-]*stars?\b|\b5\s*\/\s*5\b/i },
   { label: 'an "hours saved" figure (no baseline)', re: new RegExp(String.raw`${HOURS}[^.]{0,40}\bsav|\bsav\w*[^.]{0,40}${HOURS}`, 'i') },
   { label: 'the "67 gaps" figure (no source)', re: /\b67\b(?!\s*%)[^.]{0,30}\bgaps\b|\bgaps\b[^.]{0,12}\b67\b/i },
+  // Title, dates and tools follow the CV. Update both together.
+  { label: 'the old job title (use "AI Operations, Automation and SEO")', re: /AI Systems Architect/i },
+  { label: 'an old start year (SYSmoAI is 2026)', re: /2023\s*(?:—|–|-|&mdash;|&ndash;)\s*Present/i },
+  { label: 'a tool that is not on the CV (Make, n8n, Zapier)', re: /\bMake\.com\b|\bMake\/Zapier\b|\bn8n\b|\bZapier\b/i },
   { label: 'a registered-company claim (SYSmoAI is not incorporated)', re: /SYSmoAI,?\s?\(?(?:Private|Pvt)?\.?\)?\s?(?:Limited|Ltd)\b/i },
 ];
 const visibleText = (raw) =>
@@ -61,6 +77,9 @@ for (const f of all.filter((x) => /\.(html|js|css|xml|txt|json)$/.test(x))) {
     for (const c of UNPROVEN_CLAIMS) {
       // Raw text too, so claims in meta descriptions and alt/title attributes are caught.
       if (c.re.test(visible) || c.re.test(text)) failures.push(`${relative(DIST, f)}: states ${c.label}`);
+    }
+    for (const c of STALE_COPY) {
+      if (c.re.test(visible) || c.re.test(text)) failures.push(`${relative(DIST, f)}: contains ${c.label}`);
     }
   }
 }
@@ -112,7 +131,27 @@ for (const f of pages) {
     if (target.startsWith('//') || target.endsWith('/') || /\.[a-z0-9]+$/i.test(target)) continue;
     slashless.add(target);
   }
+  // 5b. ...and must lead to a page that was built.
+  for (const m of html.matchAll(/href="(\/[^"#?]*\/)(?:[?#][^"]*)?"/g)) {
+    if (!m[1].startsWith('//') && !existsSync(join(DIST, m[1], 'index.html'))) failures.push(`${rel}: link to "${m[1]}" has no built page`);
+  }
   for (const target of slashless) failures.push(`${rel}: internal link "${target}" has no trailing slash (308 redirect)`);
+}
+
+// 5c. Every ?topic= link must match an option in the contact form, or the form
+//     opens on the wrong service.
+const contactPath = join(DIST, 'contact', 'index.html');
+if (existsSync(contactPath)) {
+  const decode = (t) => t.replace(/&#38;|&amp;/g, '&').trim();
+  const options = new Set([...readFileSync(contactPath, 'utf8').matchAll(/<option[^>]*>([^<]*)<\/option>/g)].map((m) => decode(m[1])));
+  for (const f of pages) {
+    for (const m of readFileSync(f, 'utf8').matchAll(/href="\/contact\/\?topic=([^"#&]*)/g)) {
+      const topic = decodeURIComponent(m[1].replace(/\+/g, ' '));
+      if (!options.has(topic)) failures.push(`${relative(DIST, f)}: topic link "${topic}" is not an option in the contact form`);
+    }
+  }
+} else {
+  failures.push('contact/index.html: missing');
 }
 
 // 6. The sitemap must not list a page that tells search engines not to index it.
