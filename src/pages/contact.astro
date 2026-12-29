@@ -166,8 +166,10 @@ import { CONTACT, CONTACT_TOPICS, PRICES, TOPICS, contactFor } from '../data/sit
           if (match) match.selected = true;
         }
 
+        // Browsers accept "name@gmail"; a reply could never reach it.
         function valid(el) {
-          return !!el.value.trim() && (el.type !== 'email' || el.validity.valid);
+          var v = el.value.trim();
+          return !!v && (el.type !== 'email' || (el.validity.valid && /\.[^\s.@]{2,}$/.test(v)));
         }
         function showError(el, show) {
           el.setAttribute('aria-invalid', show ? 'true' : 'false');
@@ -225,6 +227,7 @@ import { CONTACT, CONTACT_TOPICS, PRICES, TOPICS, contactFor } from '../data/sit
 
           var abort = new AbortController();
           var timedOut = false;
+          var refused = [];
           var timer = setTimeout(function () { timedOut = true; abort.abort(); }, 15000);
           fetch('/api/enquiry', {
             method: 'POST',
@@ -232,12 +235,24 @@ import { CONTACT, CONTACT_TOPICS, PRICES, TOPICS, contactFor } from '../data/sit
             body: JSON.stringify(d),
             signal: abort.signal,
           })
-            .then(function (res) { return res.json().then(function (b) { return res.ok && b.ok === true; }); })
+            .then(function (res) {
+              return res.json().then(function (b) {
+                if (b.error === 'fields') refused = [].concat(b.fields || []);
+                return res.ok && b.ok === true;
+              });
+            })
             .catch(function () { return false; })
             .then(function (sent) {
               clearTimeout(timer);
               button.disabled = false;
               button.textContent = label;
+              // The service named a field: point at it, as the page's own check does.
+              var wrong = required.filter(function (el) { return refused.indexOf(el.name) !== -1; });
+              if (!sent && wrong.length) {
+                wrong.forEach(function (el) { showError(el, true); });
+                wrong[0].focus();
+                return;
+              }
               if (sent) {
                 form.reset();
                 reveal($('cf-sent'));
