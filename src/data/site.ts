@@ -8,6 +8,9 @@
 
 export const SITE_URL = 'https://emonhossain.pro';
 
+/** schema.org @id of SYSmoAI, shared by the layout graph and the service list. */
+export const SYSMOAI_ID = `${SITE_URL}/#sysmoai`;
+
 export const CONTACT = {
   email: 'contact@emonhossain.pro',
   location: 'Dhaka, Bangladesh',

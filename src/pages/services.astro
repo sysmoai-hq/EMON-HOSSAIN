@@ -1,6 +1,60 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { CONTACT, PRICES, TOPICS, contactFor } from '../data/site';
+import { CONTACT, PRICES, SYSMOAI_ID, TOPICS, contactFor } from '../data/site';
+
+// One list feeds both the cards and the schema.org Service nodes, so a name or
+// a price cannot differ between what a visitor reads and what a search engine reads.
+// `per` is a UN/CEFACT unit code: MON = month, HUR = hour.
+const services = [
+  {
+    phase: 'Start Here', highlight: true, name: 'AI Profit Audit', price: PRICES.audit, topic: TOPICS.audit, cta: 'Book Now',
+    desc: '3-day assessment of your current operations. Identifies 5-10 automation opportunities with clear ROI projections.',
+    points: ['Full workflow audit', 'Tool stack evaluation', 'ROI projection per opportunity', '30-minute findings presentation'],
+  },
+  {
+    phase: 'Most Common', name: 'Workflow Build Sprint', price: PRICES.sprint, topic: TOPICS.sprint, cta: 'Book Sprint',
+    desc: '7-14 day build. From scoping to deployment to team training. End-to-end automation delivery.',
+    points: ['Custom automation flows', 'Notion OS architecture', 'AI model integration (LLM/vision)', 'bKash / WhatsApp / email connectivity', 'Documentation and handoff'],
+  },
+  {
+    phase: 'Ongoing', name: 'Advisory Retainer', price: PRICES.retainer, per: 'MON', topic: TOPICS.retainer, cta: 'Learn More',
+    desc: 'Continuous optimization of your deployed automation stack. Error monitoring, updates, and growth.',
+    points: ['Error handling and monitoring', 'Bi-weekly strategy calls', 'Performance optimization', 'Priority support'],
+  },
+  {
+    phase: 'On-Demand', name: 'Premium 1:1 Consultation', price: PRICES.consultation, per: 'HUR', topic: TOPICS.consultation, cta: 'Book Consultation',
+    desc: `Direct access to Emon for technical or strategic roadblocks. ${PRICES.consultationMinimum}.`,
+    points: ['Architecture review', 'Tool selection guidance', 'Recorded session included'],
+  },
+  {
+    phase: 'Team', name: 'Enterprise Workshop', price: PRICES.workshop, topic: TOPICS.workshop, cta: 'Inquire',
+    desc: 'Half- or full-day training for your team on AI and No-Code tools. Hands-on, practical, immediately applicable.',
+    points: ['Custom curriculum for your use case', 'Live build-along exercises', 'Post-workshop reference materials'],
+  },
+];
+const serviceSchema = {
+  '@context': 'https://schema.org',
+  '@graph': services.map((s) => {
+    const amount = Number(s.price.replace(/[^0-9]/g, ''));
+    return {
+      '@type': 'Service',
+      name: s.name,
+      description: s.desc,
+      url: 'https://emonhossain.pro/services/',
+      provider: { '@id': SYSMOAI_ID },
+      areaServed: { '@type': 'Country', name: 'Bangladesh' },
+      offers: {
+        '@type': 'Offer',
+        priceSpecification: {
+          '@type': s.per ? 'UnitPriceSpecification' : 'PriceSpecification',
+          priceCurrency: 'BDT',
+          ...(s.price.startsWith('From') ? { minPrice: amount } : { price: amount }),
+          ...(s.per ? { unitCode: s.per } : {}),
+        },
+      },
+    };
+  }),
+};
 
 // Every line below restates something already published on this page, on
 // /contact/ or in /terms/. Keep them in step with those pages; add no new
@@ -29,86 +83,28 @@ const faqSchema = {
 ---
 
 <BaseLayout
-  title="AI & Automation Services — SYSmoAI Pricing"
-  description="Automation and AI systems for Bangladeshi agencies and e-commerce. AI Profit Audit at 4,999 BDT, workflow build sprints, and advisory retainers."
-  ogTitle="SYSmoAI Services & Pricing — Automation for Bangladeshi Businesses"
+  title="AI Automation Consultant in Bangladesh — Emon Hossain"
+  description={`AI workflow audits, automation builds and team training for businesses in Bangladesh, by Emon Hossain of SYSmoAI in Dhaka. Audit: ${PRICES.audit}.`}
+  ogTitle="AI Automation Services and Prices — Emon Hossain, SYSmoAI"
 >
   <div class="container section">
     <div class="section-title">
       <div class="eyebrow">SERVICES & PRICING</div>
-      <h1>SYSmoAI Engagements</h1>
-      <p>Fixed-price, outcome-based systems engineering. Pay for leverage, not hours.</p>
+      <h1>AI automation consultant in Dhaka, Bangladesh</h1>
+      <p>I'm Emon Hossain. Through <a href="/sysmoai/" class="inline-link">SYSmoAI</a>, my independent AI practice, I audit workflows, build automations and train teams for businesses in Bangladesh. Prices are below, and there is more <a href="/about/" class="inline-link">about me here</a>.</p>
     </div>
 
     <div style="display: grid; gap: 2rem; grid-template-columns: repeat(auto-fill, minmax(20rem, 1fr));">
-      <div class="service-card highlight">
-        <div class="phase">Start Here</div>
-        <h2>AI Profit Audit</h2>
-        <div class="price">{PRICES.audit}</div>
-        <div class="desc">3-day assessment of your current operations. Identifies 5-10 automation opportunities with clear ROI projections.</div>
-        <ul>
-          <li>Full workflow audit</li>
-          <li>Tool stack evaluation</li>
-          <li>ROI projection per opportunity</li>
-          <li>30-minute findings presentation</li>
-        </ul>
-        <a href={contactFor(TOPICS.audit)} class="cta">Book Now &rarr;</a>
-      </div>
-
-      <div class="service-card">
-        <div class="phase">Most Common</div>
-        <h2>Workflow Build Sprint</h2>
-        <div class="price">{PRICES.sprint}</div>
-        <div class="desc">7-14 day build. From scoping to deployment to team training. End-to-end automation delivery.</div>
-        <ul>
-          <li>Custom automation flows</li>
-          <li>Notion OS architecture</li>
-          <li>AI model integration (LLM/vision)</li>
-          <li>bKash / WhatsApp / email connectivity</li>
-          <li>Documentation and handoff</li>
-        </ul>
-        <a href={contactFor(TOPICS.sprint)} class="cta">Book Sprint &rarr;</a>
-      </div>
-
-      <div class="service-card">
-        <div class="phase">Ongoing</div>
-        <h2>Advisory Retainer</h2>
-        <div class="price">{PRICES.retainer}</div>
-        <div class="desc">Continuous optimization of your deployed automation stack. Error monitoring, updates, and growth.</div>
-        <ul>
-          <li>Error handling and monitoring</li>
-          <li>Bi-weekly strategy calls</li>
-          <li>Performance optimization</li>
-          <li>Priority support</li>
-        </ul>
-        <a href={contactFor(TOPICS.retainer)} class="cta">Learn More &rarr;</a>
-      </div>
-
-      <div class="service-card">
-        <div class="phase">On-Demand</div>
-        <h2>Premium 1:1 Consultation</h2>
-        <div class="price">{PRICES.consultation}</div>
-        <div class="desc">Direct access to Emon for technical or strategic roadblocks. {PRICES.consultationMinimum}.</div>
-        <ul>
-          <li>Architecture review</li>
-          <li>Tool selection guidance</li>
-          <li>Recorded session included</li>
-        </ul>
-        <a href={contactFor(TOPICS.consultation)} class="cta">Book Consultation &rarr;</a>
-      </div>
-
-      <div class="service-card">
-        <div class="phase">Team</div>
-        <h2>Enterprise Workshop</h2>
-        <div class="price">{PRICES.workshop}</div>
-        <div class="desc">Half- or full-day training for your team on AI and No-Code tools. Hands-on, practical, immediately applicable.</div>
-        <ul>
-          <li>Custom curriculum for your use case</li>
-          <li>Live build-along exercises</li>
-          <li>Post-workshop reference materials</li>
-        </ul>
-        <a href={contactFor(TOPICS.workshop)} class="cta">Inquire &rarr;</a>
-      </div>
+      {services.map((s) => (
+        <div class:list={['service-card', { highlight: s.highlight }]}>
+          <div class="phase">{s.phase}</div>
+          <h2>{s.name}</h2>
+          <div class="price">{s.price}</div>
+          <div class="desc">{s.desc}</div>
+          <ul>{s.points.map((p) => <li>{p}</li>)}</ul>
+          <a href={contactFor(s.topic)} class="cta">{s.cta} &rarr;</a>
+        </div>
+      ))}
 
       <div class="service-card">
         <div class="phase">DIY</div>
@@ -150,6 +146,7 @@ const faqSchema = {
       <p style="color: var(--brand-stone-500); font-size: 0.8125rem; margin-top: 1rem;">Full details are in the <a href="/terms/" style="color: var(--brand-indigo);">Terms of Service</a>.</p>
     </section>
     <script type="application/ld+json" set:html={JSON.stringify(faqSchema)} />
+    <script type="application/ld+json" set:html={JSON.stringify(serviceSchema)} />
 
     <div style="text-align: center; margin-top: 3rem; padding: 2rem; background: var(--brand-stone-100); border-radius: 1rem;">
       <p style="font-size: 0.875rem; color: var(--brand-stone-600);">Not sure which engagement fits? Start with a free 15-minute discovery call.</p>
@@ -157,3 +154,7 @@ const faqSchema = {
     </div>
   </div>
 </BaseLayout>
+
+<style>
+  .inline-link { color: var(--brand-indigo); text-decoration: underline; text-underline-offset: 2px; }
+</style>

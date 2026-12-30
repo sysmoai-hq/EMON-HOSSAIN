@@ -1,6 +1,6 @@
 ---
 import LogoLockup from '../components/LogoLockup.astro';
-import { CONTACT, PRIMARY_CTA, TOPICS, contactFor } from '../data/site';
+import { CONTACT, PRIMARY_CTA, SYSMOAI_ID, TOPICS, contactFor } from '../data/site';
 
 export interface Props {
   title: string;
@@ -58,12 +58,30 @@ const person = {
   jobTitle: 'Founder, SYSmoAI',
   description:
     'AI operations, automation and SEO. Founder of SYSmoAI and BangladeshAI.',
+  // "Emon Hossain" is a common name. On 30 Dec 2026 Google's AI answer merged
+  // this Emon Hossain with a university lecturer. Say plainly who this is.
+  disambiguatingDescription:
+    'Founder of SYSmoAI in Dhaka, Bangladesh. Not the university lecturers, researchers or cricketers who share the name.',
+  worksFor: { '@id': SYSMOAI_ID },
+  alumniOf: { '@type': 'CollegeOrUniversity', name: 'North South University' },
   address: { '@type': 'PostalAddress', addressLocality: 'Dhaka', addressCountry: 'BD' },
   email: CONTACT.email,
   // No `telephone`: the number previously here belonged to AI Premium Shop.
   // Re-add via CONTACT.phone once a number for this brand exists.
   sameAs: [CONTACT.linkedin],
   knowsAbout: ['AI operations', 'AI agent workflows', 'Workflow automation', 'Search engine optimization', 'Notion'],
+};
+
+// SYSmoAI is an independent practice, not a registered company: keep "Ltd",
+// "company" and registration details out of this node.
+const sysmoai = {
+  '@type': 'Organization',
+  '@id': SYSMOAI_ID,
+  name: 'SYSmoAI',
+  url: 'https://sysmoai.com/',
+  description: 'Independent AI practice in Dhaka, Bangladesh, founded by Emon Hossain.',
+  foundingDate: '2026',
+  founder: { '@id': PERSON_ID },
 };
 
 const website = {
@@ -112,7 +130,7 @@ const webPage: Record<string, unknown> = {
 
 const schemaGraph = {
   '@context': 'https://schema.org',
-  '@graph': [person, website, webPage, ...(breadcrumb ? [breadcrumb] : [])],
+  '@graph': [person, sysmoai, website, webPage, ...(breadcrumb ? [breadcrumb] : [])],
 };
 ---
 

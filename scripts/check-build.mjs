@@ -138,6 +138,28 @@ for (const f of pages) {
   for (const target of slashless) failures.push(`${rel}: internal link "${target}" has no trailing slash (308 redirect)`);
 }
 
+// 4b. Who and what: the services page names the person and the place, and each
+//     schema.org Service is provided by SYSmoAI and matches a card on the page.
+const servicesPath = join(DIST, 'services', 'index.html');
+if (existsSync(servicesPath)) {
+  const html = readFileSync(servicesPath, 'utf8');
+  const main = visibleText((html.match(/<main[\s\S]*<\/main>/) || [''])[0].replace(/<script[\s\S]*?<\/script>/g, ' '));
+  for (const word of ['Emon Hossain', 'Dhaka', 'Bangladesh', 'SYSmoAI']) {
+    if (!main.includes(word)) failures.push(`services/index.html: "${word}" is missing from the page text`);
+  }
+  const nodes = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].flatMap((m) => [].concat(JSON.parse(m[1])['@graph'] || JSON.parse(m[1])));
+  const offered = nodes.filter((n) => n['@type'] === 'Service');
+  if (!offered.length) failures.push('services/index.html: no JSON-LD Service');
+  for (const s of offered) {
+    const spec = s.offers?.priceSpecification || {};
+    const amount = Number(spec.price ?? spec.minPrice).toLocaleString('en-US');
+    if (!nodes.some((n) => n['@id'] === s.provider?.['@id'] && n.name === 'SYSmoAI')) failures.push(`services/index.html: Service "${s.name}" has no SYSmoAI provider`);
+    if (!main.includes(s.name) || !main.includes(`${amount} BDT`)) failures.push(`services/index.html: Service "${s.name}" at ${amount} BDT is not shown on the page`);
+  }
+} else {
+  failures.push('services/index.html: missing');
+}
+
 // 5c. Every ?topic= link must match an option in the contact form, or the form
 //     opens on the wrong service.
 const contactPath = join(DIST, 'contact', 'index.html');
