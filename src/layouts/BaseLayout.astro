@@ -15,9 +15,13 @@ export interface Props {
    * listing pages are CollectionPage. Defaults to WebPage.
    */
   pageType?: 'WebPage' | 'ProfilePage' | 'ContactPage' | 'CollectionPage';
+  /** Language of the page's own content. Bangla pages load a Bangla font. */
+  lang?: 'en' | 'bn';
+  /** Set on articles only: adds an Article node to the schema.org graph. */
+  article?: { headline: string; datePublished: string; dateModified: string };
 }
 
-const { title, description, ogTitle, ogImage, noindex = false, pageType = 'WebPage' } = Astro.props;
+const { title, description, ogTitle, ogImage, noindex = false, pageType = 'WebPage', lang = 'en', article } = Astro.props;
 const year = new Date().getFullYear();
 
 const SITE = 'https://emonhossain.pro';
@@ -80,7 +84,7 @@ const website = {
 // page title up to its first " — " or " | " separator.
 const segments = canonicalPath.split('/').filter(Boolean);
 const shortTitle = title.split(/ — | \| /)[0].trim();
-const crumbName = (seg: string) => seg.charAt(0).toUpperCase() + seg.slice(1).replace(/-/g, ' ');
+const crumbName = (seg: string) => seg === 'bn' ? 'বাংলা AI গাইড' : seg.charAt(0).toUpperCase() + seg.slice(1).replace(/-/g, ' ');
 const breadcrumb =
   segments.length === 0 || noindex
     ? null
@@ -104,21 +108,37 @@ const webPage: Record<string, unknown> = {
   url: canonical,
   name: title,
   description,
-  inLanguage: 'en',
+  inLanguage: lang,
   isPartOf: { '@id': WEBSITE_ID },
   about: { '@id': PERSON_ID },
   ...(breadcrumb ? { breadcrumb: { '@id': breadcrumb['@id'] } } : {}),
   ...(pageType === 'ProfilePage' ? { mainEntity: { '@id': PERSON_ID } } : {}),
 };
 
+const articleNode = article
+  ? {
+      '@type': 'Article',
+      '@id': `${canonical}#article`,
+      headline: article.headline,
+      description,
+      inLanguage: lang,
+      datePublished: article.datePublished,
+      dateModified: article.dateModified,
+      image: socialImage,
+      author: { '@id': PERSON_ID },
+      publisher: { '@id': PERSON_ID },
+      mainEntityOfPage: { '@id': pageId },
+    }
+  : null;
+
 const schemaGraph = {
   '@context': 'https://schema.org',
-  '@graph': [person, website, webPage, ...(breadcrumb ? [breadcrumb] : [])],
+  '@graph': [person, website, webPage, ...(breadcrumb ? [breadcrumb] : []), ...(articleNode ? [articleNode] : [])],
 };
 ---
 
 <!DOCTYPE html>
-<html lang="en">
+<html lang={lang}>
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -131,10 +151,10 @@ const schemaGraph = {
   <link rel="canonical" href={canonical} />
   <meta property="og:title" content={ogTitle || title} />
   <meta property="og:description" content={description} />
-  <meta property="og:type" content="website" />
+  <meta property="og:type" content={article ? 'article' : 'website'} />
   <meta property="og:url" content={canonical} />
   <meta property="og:site_name" content="Emon Hossain" />
-  <meta property="og:locale" content="en_US" />
+  <meta property="og:locale" content={lang === 'bn' ? 'bn_BD' : 'en_US'} />
   <meta property="og:image" content={socialImage} />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
@@ -149,6 +169,9 @@ const schemaGraph = {
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" />
+  {lang === 'bn' && (
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;600;700&display=swap" />
+  )}
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <link rel="sitemap" href="/sitemap.xml" />
   <!-- is:global is required. Astro scopes <style> to the component it sits in,
